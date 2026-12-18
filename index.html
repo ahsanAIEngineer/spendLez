@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendLens - Finance Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-mark">S</div>
+            Spend<span>Lens.</span>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="#" class="nav-link active" data-page="dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-link" data-page="transactions">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                <span>Transactions</span>
+            </a>
+            <a href="#" class="nav-link" data-page="budgets">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10l4 2"/><circle cx="12" cy="12" r="9"/></svg>
+                <span>Budgets</span>
+            </a>
+            <a href="#" class="nav-link" data-page="reports">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                <span>Reports</span>
+            </a>
+            <a href="#" class="nav-link" data-page="insights">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
+                <span>AI Insights</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="nav-link" data-page="settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+            </a>
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div class="profile-info">
+                    <strong>My Account</strong>
+                    <small>Personal Finance</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h2 id="page-heading">Dashboard</h2>
+                <p>Welcome back! Here's your financial overview.</p>
+            </div>
+            <button class="add-btn" id="open-modal">+ Add Transaction</button>
+        </header>
+
+        <!-- Dashboard Page -->
+        <section class="page active" id="dashboard">
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="card-top">
+                        <p>Total Balance</p>
+                        <span class="card-icon icon-purple">Rs</span>
+                    </div>
+                    <h2 id="balance">Rs. 85,500</h2>
+                    <span class="trend positive-bg">↑ 8.2% this month</span>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <p>Total Income</p>
+                        <span class="card-icon icon-green">↗</span>
+                    </div>
+                    <h2 id="income">Rs. 120,000</h2>
+                    <span class="trend positive-bg">↑ 12.5% this month</span>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <p>Total Expenses</p>
+                        <span class="card-icon icon-red">↘</span>
+                    </div>
+                    <h2 id="expenses">Rs. 34,500</h2>
+                    <span class="trend negative-bg">↓ 3.4% this month</span>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <p>Net Savings</p>
+                        <span class="card-icon icon-blue">★</span>
+                    </div>
+                    <h2 id="savings">Rs. 85,500</h2>
+                    <span class="trend positive-bg">Looking good!</span>
+                </div>
+            </div>
+
+            <div class="content-grid">
+
+                <div class="panel chart-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Cash Flow</h3>
+                            <p>Your income and expenses overview</p>
+                        </div>
+                        <span class="tag">Last 6 Months</span>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="cashFlowChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Monthly Budget</h3>
+                            <p>Your spending progress</p>
+                        </div>
+                    </div>
+
+                    <h2 class="budget-total">Rs. 34,500 <small>/ Rs. 50,000</small></h2>
+                    <div class="progress"><div style="width:69%"></div></div>
+                    <p class="budget-note">69% of your monthly budget used</p>
+
+                    <div class="budget-list">
+                        <div class="budget-item">
+                            <span><i class="dot dot-purple"></i>Food & Dining</span>
+                            <strong>Rs. 12,000</strong>
+                        </div>
+                        <div class="budget-item">
+                            <span><i class="dot dot-blue"></i>Transport</span>
+                            <strong>Rs. 8,500</strong>
+                        </div>
+                        <div class="budget-item">
+                            <span><i class="dot dot-orange"></i>Shopping</span>
+                            <strong>Rs. 7,000</strong>
+                        </div>
+                        <div class="budget-item">
+                            <span><i class="dot dot-gray"></i>Others</span>
+                            <strong>Rs. 7,000</strong>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="panel transactions-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Transactions</h3>
+                        <p>Your latest financial activities</p>
+                    </div>
+                    <button class="text-btn" data-go="transactions">View All →</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transaction</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-list"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Other Pages -->
+        <section class="page" id="transactions">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>All Transactions</h3>
+                        <p>Manage and review your income and expenses here.</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Transaction</th><th>Category</th><th>Date</th><th>Amount</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="all-transactions"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="budgets">
+            <div class="panel">
+                <h3>Budget Management</h3>
+                <p class="sub-text">Track your monthly spending limits.</p>
+                <div class="budget-block">
+                    <div class="budget-item"><span>Food & Dining</span><strong>Rs. 12,000 / Rs. 15,000</strong></div>
+                    <div class="progress"><div style="width:80%"></div></div>
+                </div>
+                <div class="budget-block">
+                    <div class="budget-item"><span>Transport</span><strong>Rs. 8,500 / Rs. 10,000</strong></div>
+                    <div class="progress"><div class="bar-orange" style="width:85%"></div></div>
+                </div>
+                <div class="budget-block">
+                    <div class="budget-item"><span>Shopping</span><strong>Rs. 7,000 / Rs. 10,000</strong></div>
+                    <div class="progress"><div class="bar-green" style="width:70%"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="reports">
+            <div class="panel">
+                <h3>Financial Reports</h3>
+                <p class="sub-text">Your financial summary and spending performance.</p>
+                <div class="chart-wrap report-wrap">
+                    <canvas id="reportChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="insights">
+            <div class="panel insight-panel">
+                <div class="insight-icon">✧</div>
+                <h3>AI Financial Insights</h3>
+                <p>Your expenses are currently within your monthly budget. Food and Dining is your largest spending category—reviewing this category may help you save more each month.</p>
+                <button class="add-btn" id="insight-btn">Analyze My Spending</button>
+                <div id="insight-result"></div>
+            </div>
+        </section>
+
+        <section class="page" id="settings">
+            <div class="panel">
+                <h3>Settings</h3>
+                <p class="sub-text">Account and application settings will be available here.</p>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- Add Transaction Modal -->
+<div class="modal" id="transaction-modal">
+    <div class="modal-box">
+        <div class="modal-heading">
+            <h3>Add Transaction</h3>
+            <button id="close-modal" aria-label="Close">×</button>
+        </div>
+
+        <form id="transaction-form">
+            <label>Transaction Name</label>
+            <input type="text" id="transaction-name" placeholder="e.g. Grocery Shopping" required>
+
+            <label>Amount (Rs.)</label>
+            <input type="number" id="transaction-amount" min="1" placeholder="Enter amount" required>
+
+            <div class="form-row">
+                <div>
+                    <label>Type</label>
+                    <select id="transaction-type">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Category</label>
+                    <select id="transaction-category">
+                        <option>Food</option>
+                        <option>Transport</option>
+                        <option>Bills</option>
+                        <option>Shopping</option>
+                        <option>Education</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="add-btn full-btn">Save Transaction</button>
+        </form>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
