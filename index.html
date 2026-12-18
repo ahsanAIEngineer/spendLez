@@ -1,313 +1,453 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SpendLens - Finance Dashboard</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpendLens | Finance Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,sans-serif;background:#f6f7fb;color:#202438}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#171b35;color:#fff;padding:28px 18px;display:flex;flex-direction:column;position:fixed;height:100vh;z-index:10}
+.logo{font-size:23px;font-weight:800;padding:5px 12px 45px;display:flex;align-items:center;gap:10px}
+.logo b{background:#7765ed;padding:8px 12px;border-radius:11px}
+.logo span{color:#a99bff}
+.menu-title{font-size:10px;color:#81869e;letter-spacing:1.5px;padding:0 12px;margin-bottom:15px}
+.nav{display:flex;flex-direction:column;gap:7px}
+.nav a{color:#a5aac1;text-decoration:none;padding:13px 14px;border-radius:10px;font-size:13px;display:flex;gap:13px;align-items:center;transition:.2s}
+.nav a:hover,.nav a.active{background:#302b5c;color:white}
+.nav a.active{border-left:3px solid #9b8cff}
+.nav .ico{font-size:18px;width:22px;text-align:center}
+.bottom{margin-top:auto}
+.profile{border-top:1px solid #343852;margin-top:22px;padding:20px 8px 0;display:flex;align-items:center;gap:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:#7664e9;display:grid;place-items:center;font-weight:bold}
+.profile small{display:block;color:#9298af;font-size:10px;margin-top:4px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:30px 38px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.topbar h2{font-size:24px;font-weight:700}
+.topbar p{font-size:12px;color:#9196a8;margin-top:7px}
+.add-btn{background:#7462e8;color:white;border:0;padding:12px 18px;border-radius:9px;font-weight:600;cursor:pointer;font-size:12px;box-shadow:0 5px 15px #7462e833}
+.add-btn:hover{background:#5e4bd1}
+.page{display:none}
+.page.active{display:block}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:22px}
+.card,.panel{background:white;border-radius:14px;padding:21px;border:1px solid #eff0f5}
+.card{box-shadow:0 3px 15px #1c244008}
+.card-top{display:flex;justify-content:space-between;align-items:center;color:#8b90a1;font-size:12px}
+.icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px}
+.purple{background:#f0edff;color:#7661e8}
+.green{background:#e6f8ef;color:#20a56b}
+.red{background:#fff0f0;color:#e66b6b}
+.blue{background:#eaf2ff;color:#548ce9}
+.amount{font-size:24px;font-weight:700;margin:16px 0 9px}
+.trend{font-size:10px;color:#20a56b}
+.content{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;margin-bottom:22px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.panel-heading h3,.panel h3{font-size:14px}
+.panel-heading p,.sub{font-size:11px;color:#969bad;margin-top:6px}
+.tag{background:#f3f1ff;color:#7661e8;border-radius:6px;padding:8px;font-size:10px}
+.chart-wrap{height:245px;position:relative}
+.budget-total{font-size:23px;margin:20px 0 14px}
+.budget-total small{font-size:12px;color:#969bad;font-weight:400}
+.progress{height:8px;background:#f0f0f5;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:#7764e9;border-radius:20px}
+.budget-note{font-size:10px;color:#969bad;margin-bottom:23px}
+.budget-item{display:flex;justify-content:space-between;align-items:center;margin:17px 0;font-size:11px}
+.budget-item strong{font-size:11px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.dot1{background:#7664e9}.dot2{background:#4b9de8}.dot3{background:#f3a65a}.dot4{background:#9da4b5}
+.transactions{margin-top:0}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th{text-align:left;color:#989daf;font-size:10px;font-weight:500;padding:12px 10px;border-bottom:1px solid #f0f0f4}
+td{padding:15px 10px;border-bottom:1px solid #f4f4f7;font-size:11px}
+td strong{font-weight:600}
+.status{padding:5px 9px;border-radius:20px;background:#e9f8ef;color:#24a36b;font-size:9px}
+.negative{color:#e46b6b}.positive{color:#21a36a}
+.table-wrap{overflow-x:auto}
+.text-btn{border:0;background:none;color:#7664e9;font-size:11px;cursor:pointer}
+.page-panel{min-height:300px}
+.budget-block{margin-top:28px}
+.budget-block .budget-item{font-size:13px}
+.bar-orange{background:#f3a65a!important}
+.bar-green{background:#29b47a!important}
+.insight{background:#f5f2ff;padding:20px;border-radius:12px;margin:20px 0;color:#51429a;font-size:12px;line-height:1.8}
+.insight-icon{font-size:30px;color:#7664e9;margin-bottom:15px}
+.modal{display:none;position:fixed;inset:0;background:#10142688;z-index:30;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{background:white;border-radius:16px;padding:25px;width:100%;max-width:420px}
+.modal-heading{display:flex;justify-content:space-between;margin-bottom:25px}
+.modal-heading h3{font-size:18px}
+.close{border:0;background:#f2f2f7;width:30px;height:30px;border-radius:8px;cursor:pointer}
+label{display:block;font-size:11px;margin:15px 0 7px;color:#656b7e}
+input,select{width:100%;padding:12px;border:1px solid #e6e7ee;border-radius:8px;outline:none;font-family:inherit;font-size:12px;background:white}
+input:focus,select:focus{border-color:#7664e9}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{width:100%;margin-top:22px}
+.empty{padding:30px;text-align:center;color:#9296a5;font-size:12px}
+.menu-toggle{display:none}
+@media(max-width:1050px){.summary{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}}
+@media(max-width:700px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;width:100%;padding:22px 15px}
+.menu-toggle{display:block;background:white;border:1px solid #eee;padding:9px 12px;border-radius:8px;cursor:pointer;margin-right:12px}
+.topbar{align-items:flex-start;gap:10px}
+.topbar h2{font-size:19px}
+.top-left{display:flex;align-items:center}
+.topbar p{font-size:10px}
+.add-btn{padding:11px;font-size:10px}
+.summary{gap:10px}
+.card{padding:14px}
+.amount{font-size:18px}
+.card-top{font-size:10px}
+.content{gap:12px}
+.panel{padding:15px}
+}
+</style>
+</head>
+
+<body>
 <div class="app">
 
-    <!-- Sidebar (Desktop) & Bottom Nav (Mobile) -->
-    <aside class="sidebar">
-        <div class="logo">
-            <div class="logo-mark">S</div>
-            <span class="logo-text">Spend<span>Lens.</span></span>
-        </div>
+<aside class="sidebar" id="sidebar">
+  <div class="logo"><b>S</b> Spend<span>Lens.</span></div>
+  <p class="menu-title">MAIN MENU</p>
 
-        <p class="menu-title">MAIN MENU</p>
+  <nav class="nav">
+    <a href="#" class="active" data-page="dashboard"><span class="ico">▦</span> Dashboard</a>
+    <a href="#" data-page="transactions"><span class="ico">⇄</span> Transactions</a>
+    <a href="#" data-page="budgets"><span class="ico">◷</span> Budgets</a>
+    <a href="#" data-page="reports"><span class="ico">▥</span> Reports</a>
+    <a href="#" data-page="insights"><span class="ico">✧</span> AI Insights</a>
+  </nav>
 
-        <nav class="nav-menu">
-            <a href="#" class="nav-link active" data-page="dashboard">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-                <span>Dashboard</span>
-            </a>
-            <a href="#" class="nav-link" data-page="transactions">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-                <span>History</span>
-            </a>
-            <a href="#" class="nav-link" data-page="budgets">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10l4 2"/><circle cx="12" cy="12" r="9"/></svg>
-                <span>Budgets</span>
-            </a>
-            <a href="#" class="nav-link" data-page="reports">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-                <span>Reports</span>
-            </a>
-            <a href="#" class="nav-link" data-page="insights">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
-                <span>Insights</span>
-            </a>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <a href="#" class="nav-link" data-page="settings">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                <span>Settings</span>
-            </a>
-            <div class="profile">
-                <div class="avatar">A</div>
-                <div class="profile-info">
-                    <strong>My Account</strong>
-                    <small>Personal Finance</small>
-                </div>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main">
-
-        <header class="topbar">
-            <div class="topbar-left">
-                <div class="mobile-brand">
-                    <div class="logo-mark small-mark">S</div>
-                </div>
-                <div>
-                    <h2 id="page-heading">Dashboard</h2>
-                    <p>Welcome back! Here's your financial overview.</p>
-                </div>
-            </div>
-            <button class="add-btn" id="open-modal">
-                <span>+</span> <span class="btn-label">Add Transaction</span>
-            </button>
-        </header>
-
-        <!-- Dashboard Page -->
-        <section class="page active" id="dashboard">
-
-            <div class="summary-grid">
-                <div class="summary-card hero-card">
-                    <div class="card-top">
-                        <p>Total Balance</p>
-                        <span class="card-icon icon-glass">Rs</span>
-                    </div>
-                    <h2 id="balance">Rs. 85,500</h2>
-                    <span class="trend glass-trend">↑ 8.2% this month</span>
-                </div>
-
-                <div class="summary-card">
-                    <div class="card-top">
-                        <p>Total Income</p>
-                        <span class="card-icon icon-green">↗</span>
-                    </div>
-                    <h2 id="income">Rs. 120,000</h2>
-                    <span class="trend positive-bg">↑ 12.5% this month</span>
-                </div>
-
-                <div class="summary-card">
-                    <div class="card-top">
-                        <p>Total Expenses</p>
-                        <span class="card-icon icon-red">↘</span>
-                    </div>
-                    <h2 id="expenses">Rs. 34,500</h2>
-                    <span class="trend negative-bg">↓ 3.4% this month</span>
-                </div>
-
-                <div class="summary-card">
-                    <div class="card-top">
-                        <p>Net Savings</p>
-                        <span class="card-icon icon-blue">★</span>
-                    </div>
-                    <h2 id="savings">Rs. 85,500</h2>
-                    <span class="trend positive-bg">Looking good!</span>
-                </div>
-            </div>
-
-            <div class="content-grid">
-
-                <div class="panel chart-panel">
-                    <div class="panel-heading">
-                        <div>
-                            <h3>Cash Flow</h3>
-                            <p>Income vs expenses overview</p>
-                        </div>
-                        <span class="tag">6 Months</span>
-                    </div>
-                    <div class="chart-wrap">
-                        <canvas id="cashFlowChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-heading">
-                        <div>
-                            <h3>Monthly Budget</h3>
-                            <p>Spending progress</p>
-                        </div>
-                        <span class="tag">69%</span>
-                    </div>
-
-                    <h2 class="budget-total">Rs. 34,500 <small>/ Rs. 50,000</small></h2>
-                    <div class="progress"><div style="width:69%"></div></div>
-                    <p class="budget-note">Rs. 15,500 remaining for this month</p>
-
-                    <div class="budget-list">
-                        <div class="budget-item">
-                            <span><i class="dot dot-purple"></i>Food & Dining</span>
-                            <strong>Rs. 12,000</strong>
-                        </div>
-                        <div class="budget-item">
-                            <span><i class="dot dot-blue"></i>Transport</span>
-                            <strong>Rs. 8,500</strong>
-                        </div>
-                        <div class="budget-item">
-                            <span><i class="dot dot-orange"></i>Shopping</span>
-                            <strong>Rs. 7,000</strong>
-                        </div>
-                        <div class="budget-item">
-                            <span><i class="dot dot-gray"></i>Others</span>
-                            <strong>Rs. 7,000</strong>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="panel transactions-panel">
-                <div class="panel-heading">
-                    <div>
-                        <h3>Recent Transactions</h3>
-                        <p>Your latest financial activities</p>
-                    </div>
-                    <button class="text-btn" data-go="transactions">View All →</button>
-                </div>
-
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Transaction</th>
-                                <th>Category</th>
-                                <th>Date</th>
-                                <th>Amount</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="transaction-list"></tbody>
-                    </table>
-                </div>
-            </div>
-
-        </section>
-
-        <!-- Transactions Page -->
-        <section class="page" id="transactions">
-            <div class="panel">
-                <div class="panel-heading">
-                    <div>
-                        <h3>All Transactions</h3>
-                        <p>Review all your income and expenses.</p>
-                    </div>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>Transaction</th><th>Category</th><th>Date</th><th>Amount</th><th>Status</th></tr>
-                        </thead>
-                        <tbody id="all-transactions"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- Budgets Page -->
-        <section class="page" id="budgets">
-            <div class="panel">
-                <h3>Budget Management</h3>
-                <p class="sub-text">Track your monthly spending limits.</p>
-                <div class="budget-block">
-                    <div class="budget-item"><span><i class="dot dot-purple"></i>Food & Dining</span><strong>Rs. 12,000 / Rs. 15,000</strong></div>
-                    <div class="progress"><div style="width:80%"></div></div>
-                </div>
-                <div class="budget-block">
-                    <div class="budget-item"><span><i class="dot dot-orange"></i>Transport</span><strong>Rs. 8,500 / Rs. 10,000</strong></div>
-                    <div class="progress"><div class="bar-orange" style="width:85%"></div></div>
-                </div>
-                <div class="budget-block">
-                    <div class="budget-item"><span><i class="dot dot-green"></i>Shopping</span><strong>Rs. 7,000 / Rs. 10,000</strong></div>
-                    <div class="progress"><div class="bar-green" style="width:70%"></div></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Reports Page -->
-        <section class="page" id="reports">
-            <div class="panel">
-                <h3>Financial Reports</h3>
-                <p class="sub-text">Category-wise spending breakdown.</p>
-                <div class="chart-wrap report-wrap">
-                    <canvas id="reportChart"></canvas>
-                </div>
-            </div>
-        </section>
-
-        <!-- AI Insights Page -->
-        <section class="page" id="insights">
-            <div class="panel insight-panel">
-                <div class="insight-icon">✧</div>
-                <h3>AI Financial Insights</h3>
-                <p>Your expenses are currently within your monthly budget. Food & Dining is your largest spending category—optimizing it can boost your monthly savings.</p>
-                <button class="add-btn" id="insight-btn">Analyze My Spending</button>
-                <div id="insight-result"></div>
-            </div>
-        </section>
-
-        <!-- Settings Page -->
-        <section class="page" id="settings">
-            <div class="panel">
-                <h3>Settings</h3>
-                <p class="sub-text">Manage your account preferences and security settings here.</p>
-            </div>
-        </section>
-
-    </main>
-</div>
-
-<!-- Add Transaction Modal -->
-<div class="modal" id="transaction-modal">
-    <div class="modal-box">
-        <div class="modal-heading">
-            <h3>Add Transaction</h3>
-            <button id="close-modal" aria-label="Close">×</button>
-        </div>
-
-        <form id="transaction-form">
-            <label>Transaction Name</label>
-            <input type="text" id="transaction-name" placeholder="e.g. Grocery Shopping" required>
-
-            <label>Amount (Rs.)</label>
-            <input type="number" id="transaction-amount" min="1" placeholder="Enter amount" required>
-
-            <div class="form-row">
-                <div>
-                    <label>Type</label>
-                    <select id="transaction-type">
-                        <option value="expense">Expense</option>
-                        <option value="income">Income</option>
-                    </select>
-                </div>
-                <div>
-                    <label>Category</label>
-                    <select id="transaction-category">
-                        <option>Food</option>
-                        <option>Transport</option>
-                        <option>Bills</option>
-                        <option>Shopping</option>
-                        <option>Education</option>
-                        <option>Other</option>
-                    </select>
-                </div>
-            </div>
-
-            <button type="submit" class="add-btn full-btn">Save Transaction</button>
-        </form>
+  <div class="bottom">
+    <nav class="nav">
+      <a href="#" data-page="settings"><span class="ico">⚙</span> Settings</a>
+    </nav>
+    <div class="profile">
+      <div class="avatar">A</div>
+      <div><strong style="font-size:12px">My Account</strong><small>Personal Finance</small></div>
     </div>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="top-left">
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    <div>
+      <h2 id="heading">Dashboard</h2>
+      <p id="subtitle">Welcome back! Here's your financial overview.</p>
+    </div>
+  </div>
+  <button class="add-btn" onclick="openModal()">+ Add Transaction</button>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+<div class="summary">
+  <div class="card">
+    <div class="card-top">Total Balance <span class="icon purple">Rs</span></div>
+    <div class="amount" id="balance">Rs. 85,500</div>
+    <span class="trend">↑ Your current balance</span>
+  </div>
+  <div class="card">
+    <div class="card-top">Total Income <span class="icon green">↗</span></div>
+    <div class="amount" id="income">Rs. 120,000</div>
+    <span class="trend">↑ Money received</span>
+  </div>
+  <div class="card">
+    <div class="card-top">Total Expenses <span class="icon red">↘</span></div>
+    <div class="amount" id="expenses">Rs. 34,500</div>
+    <span class="trend" style="color:#e46b6b">Your spending</span>
+  </div>
+  <div class="card">
+    <div class="card-top">Net Savings <span class="icon blue">★</span></div>
+    <div class="amount" id="savings">Rs. 85,500</div>
+    <span class="trend">Income minus expenses</span>
+  </div>
 </div>
 
-<script src="script.js"></script>
+<div class="content">
+  <div class="panel">
+    <div class="panel-heading">
+      <div><h3>Cash Flow</h3><p>Income and expenses overview</p></div>
+      <span class="tag">6 Months</span>
+    </div>
+    <div class="chart-wrap"><canvas id="cashChart"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading"><div><h3>Monthly Budget</h3><p>Your spending progress</p></div></div>
+    <h2 class="budget-total" id="budgetTotal">Rs. 34,500 <small>/ Rs. 50,000</small></h2>
+    <div class="progress"><div id="budgetProgress" style="width:69%"></div></div>
+    <p class="budget-note" id="budgetNote">69% of your monthly budget used</p>
+    <div class="budget-item"><span><i class="dot dot1"></i>Food & Dining</span><strong>Rs. 12,000</strong></div>
+    <div class="budget-item"><span><i class="dot dot2"></i>Transport</span><strong>Rs. 8,500</strong></div>
+    <div class="budget-item"><span><i class="dot dot3"></i>Shopping</span><strong>Rs. 7,000</strong></div>
+    <div class="budget-item"><span><i class="dot dot4"></i>Others</span><strong>Rs. 7,000</strong></div>
+  </div>
+</div>
+
+<div class="panel transactions">
+  <div class="panel-heading">
+    <div><h3>Recent Transactions</h3><p>Your latest financial activities</p></div>
+    <button class="text-btn" onclick="navigate('transactions')">View All →</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th></tr></thead>
+      <tbody id="recentList"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- TRANSACTIONS -->
+<section class="page" id="transactions">
+<div class="panel">
+  <div class="panel-heading">
+    <div><h3>All Transactions</h3><p>Manage and review your financial activities</p></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th></tr></thead>
+      <tbody id="allList"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- BUDGETS -->
+<section class="page" id="budgets">
+<div class="panel page-panel">
+  <h3>Budget Management</h3>
+  <p class="sub">Track your monthly spending limits.</p>
+  <div id="budgetBlocks"></div>
+</div>
+</section>
+
+<!-- REPORTS -->
+<section class="page" id="reports">
+<div class="panel">
+  <div class="panel-heading"><div><h3>Financial Reports</h3><p>Your financial performance overview</p></div></div>
+  <div class="chart-wrap"><canvas id="reportChart"></canvas></div>
+</div>
+</section>
+
+<!-- AI INSIGHTS -->
+<section class="page" id="insights">
+<div class="panel page-panel">
+  <div class="insight-icon">✧</div>
+  <h3>AI Financial Insights</h3>
+  <p class="sub">Understand your spending with smart analysis.</p>
+  <div class="insight" id="insightResult">
+    Welcome to SpendLens! Analyze your transactions to get a spending summary.
+  </div>
+  <button class="add-btn" onclick="analyze()">✧ Analyze My Spending</button>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+<div class="panel page-panel">
+  <h3>Settings</h3>
+  <p class="sub">Manage your application preferences.</p>
+  <div class="budget-block">
+    <label>Account Name</label>
+    <input id="accountName" value="My Account">
+    <label>Currency</label>
+    <select><option>PKR - Pakistani Rupee</option><option>USD - US Dollar</option></select>
+    <button class="add-btn" style="margin-top:20px" onclick="saveSettings()">Save Settings</button>
+  </div>
+</div>
+</section>
+</main>
+</div>
+
+<!-- ADD TRANSACTION MODAL -->
+<div class="modal" id="modal">
+<div class="modal-box">
+  <div class="modal-heading">
+    <h3>Add Transaction</h3>
+    <button class="close" onclick="closeModal()">✕</button>
+  </div>
+  <form id="transactionForm">
+    <label>Transaction Name</label>
+    <input id="tName" placeholder="e.g. Grocery Shopping" required>
+    <label>Amount (Rs.)</label>
+    <input id="tAmount" type="number" min="1" placeholder="Enter amount" required>
+    <div class="form-row">
+      <div>
+        <label>Type</label>
+        <select id="tType"><option value="expense">Expense</option><option value="income">Income</option></select>
+      </div>
+      <div>
+        <label>Category</label>
+        <select id="tCategory">
+          <option>Food</option><option>Transport</option><option>Bills</option>
+          <option>Shopping</option><option>Education</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <button class="add-btn full" type="submit">Save Transaction</button>
+  </form>
+</div>
+</div>
+
+<script>
+// Sample financial data
+let transactions = [
+{name:"Monthly Salary",category:"Income",date:"18 Dec 2026",amount:120000,type:"income"},
+{name:"Grocery Shopping",category:"Food",date:"17 Dec 2026",amount:12000,type:"expense"},
+{name:"Fuel & Transport",category:"Transport",date:"16 Dec 2026",amount:8500,type:"expense"},
+{name:"Online Shopping",category:"Shopping",date:"14 Dec 2026",amount:7000,type:"expense"},
+{name:"Electricity Bill",category:"Bills",date:"12 Dec 2026",amount:7000,type:"expense"}
+];
+
+const money = n => "Rs. " + n.toLocaleString("en-PK");
+
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+
+function navigate(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav a").forEach(a=>a.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelector(`[data-page="${page}"]`).classList.add("active");
+ const titles={dashboard:"Dashboard",transactions:"Transactions",budgets:"Budgets",reports:"Reports",insights:"AI Insights",settings:"Settings"};
+ document.getElementById("heading").textContent=titles[page];
+ document.getElementById("subtitle").textContent="Manage your personal finances with SpendLens.";
+ document.getElementById("sidebar").classList.remove("open");
+ if(page==="reports")setTimeout(drawReport,50);
+}
+
+document.querySelectorAll(".nav a").forEach(a=>{
+ a.addEventListener("click",e=>{
+ e.preventDefault();navigate(a.dataset.page);
+ });
+});
+
+function openModal(){document.getElementById("modal").classList.add("show")}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+document.getElementById("modal").addEventListener("click",e=>{
+ if(e.target.id==="modal")closeModal();
+});
+
+function update(){
+ let income=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+ let expenses=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+ document.getElementById("balance").textContent=money(income-expenses+0);
+ document.getElementById("income").textContent=money(income);
+ document.getElementById("expenses").textContent=money(expenses);
+ document.getElementById("savings").textContent=money(income-expenses);
+ document.getElementById("budgetTotal").innerHTML=money(expenses)+" <small>/ Rs. 50,000</small>";
+ let percent=Math.min(100,expenses/50000*100);
+ document.getElementById("budgetProgress").style.width=percent+"%";
+ document.getElementById("budgetNote").textContent=Math.round(percent)+"% of your monthly budget used";
+ renderTables();
+ renderBudgets();
+}
+
+function renderTables(){
+ let rows=transactions.map(t=>`
+ <tr>
+ <td><strong>${escapeHTML(t.name)}</strong></td>
+ <td>${escapeHTML(t.category)}</td>
+ <td>${t.date}</td>
+ <td class="${t.type==="income"?"positive":"negative"}">${t.type==="income"?"+":"-"}${money(t.amount)}</td>
+ <td><span class="status">Completed</span></td>
+ </tr>`).join("");
+ document.getElementById("recentList").innerHTML=rows.slice(0,900)||"";
+ document.getElementById("allList").innerHTML=rows||'<tr><td colspan="5" class="empty">No transactions yet.</td></tr>';
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+document.getElementById("transactionForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ let name=document.getElementById("tName").value.trim();
+ let amount=Number(document.getElementById("tAmount").value);
+ if(!name||!Number.isFinite(amount)||amount<=0)return;
+ transactions.unshift({
+ name,amount,type:document.getElementById("tType").value,
+ category:document.getElementById("tCategory").value,
+ date:new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})
+ });
+ update();
+ closeModal();
+ e.target.reset();
+});
+
+const budgetData=[
+ {name:"Food & Dining",spent:12000,limit:15000,color:""},
+ {name:"Transport",spent:8500,limit:10000,color:"bar-orange"},
+ {name:"Shopping",spent:7000,limit:10000,color:"bar-green"}
+];
+
+function renderBudgets(){
+ document.getElementById("budgetBlocks").innerHTML=budgetData.map(b=>`
+ <div class="budget-block">
+ <div class="budget-item"><span>${b.name}</span><strong>${money(b.spent)} / ${money(b.limit)}</strong></div>
+ <div class="progress"><div class="${b.color}" style="width:${Math.min(100,b.spent/b.limit*100)}%"></div></div>
+ </div>`).join("");
+}
+
+function analyze(){
+ let income=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+ let expenses=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+ let largest={name:"None",amount:0};
+ transactions.filter(t=>t.type==="expense").forEach(t=>{
+ if(t.amount>largest.amount)largest={name:t.category,amount:t.amount};
+ });
+ document.getElementById("insightResult").innerHTML=
+ `<strong>Your Spending Summary</strong><br>
+ Total Income: ${money(income)}<br>
+ Total Expenses: ${money(expenses)}<br>
+ Remaining Balance: ${money(income-expenses)}<br>
+ Largest individual expense: ${largest.name} (${money(largest.amount)})<br><br>
+ ${expenses>income?"Your recorded expenses exceed your income. Review your transactions.":"Your recorded expenses are within your income. Keep tracking your spending!"}`;
+}
+
+function saveSettings(){
+ alert("Settings saved successfully!");
+}
+
+let cashChart,reportChart;
+function drawCash(){
+ if(cashChart)cashChart.destroy();
+ cashChart=new Chart(document.getElementById("cashChart"),{
+ type:"bar",
+ data:{
+ labels:["Jul","Aug","Sep","Oct","Nov","Dec"],
+ datasets:[
+ {label:"Income",data:[75000,90000,85000,100000,95000,120000],backgroundColor:"#7764e9",borderRadius:5},
+ {label:"Expenses",data:[35000,40000,30000,45000,38000,34500],backgroundColor:"#65b6df",borderRadius:5}
+ ]},
+ options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:7,font:{size:10}}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:"#f1f1f5"},ticks:{font:{size:9}}}}}
+ });
+}
+
+function drawReport(){
+ if(reportChart)reportChart.destroy();
+ reportChart=new Chart(document.getElementById("reportChart"),{
+ type:"doughnut",
+ data:{labels:["Food","Transport","Shopping","Others"],
+ datasets:[{data:[12000,8500,7000,7000],backgroundColor:["#7764e9","#55a6e4","#f3a65a","#a3a9b8"],borderWidth:0,hoverOffset:7}]},
+ options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{usePointStyle:true,padding:25}}}}
+ });
+}
+
+update();
+drawCash();
+</script>
 </body>
 </html>
