@@ -4,450 +4,765 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SpendLens | Finance Dashboard</title>
+<title>SpendLens - AI Business Finance</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
+:root{
+ --navy:#171b35;--purple:#7462e8;--bg:#f6f7fb;
+ --muted:#9297a9;--border:#eff0f5;--green:#20a36a;
+ --red:#e46b6b;--white:#fff;
+}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Inter,sans-serif;background:#f6f7fb;color:#202438}
-.app{display:flex;min-height:100vh}
-.sidebar{width:245px;background:#171b35;color:#fff;padding:28px 18px;display:flex;flex-direction:column;position:fixed;height:100vh;z-index:10}
-.logo{font-size:23px;font-weight:800;padding:5px 12px 45px;display:flex;align-items:center;gap:10px}
-.logo b{background:#7765ed;padding:8px 12px;border-radius:11px}
-.logo span{color:#a99bff}
-.menu-title{font-size:10px;color:#81869e;letter-spacing:1.5px;padding:0 12px;margin-bottom:15px}
-.nav{display:flex;flex-direction:column;gap:7px}
-.nav a{color:#a5aac1;text-decoration:none;padding:13px 14px;border-radius:10px;font-size:13px;display:flex;gap:13px;align-items:center;transition:.2s}
-.nav a:hover,.nav a.active{background:#302b5c;color:white}
-.nav a.active{border-left:3px solid #9b8cff}
-.nav .ico{font-size:18px;width:22px;text-align:center}
-.bottom{margin-top:auto}
-.profile{border-top:1px solid #343852;margin-top:22px;padding:20px 8px 0;display:flex;align-items:center;gap:12px}
-.avatar{width:38px;height:38px;border-radius:50%;background:#7664e9;display:grid;place-items:center;font-weight:bold}
-.profile small{display:block;color:#9298af;font-size:10px;margin-top:4px}
-.main{margin-left:245px;width:calc(100% - 245px);padding:30px 38px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
-.topbar h2{font-size:24px;font-weight:700}
-.topbar p{font-size:12px;color:#9196a8;margin-top:7px}
-.add-btn{background:#7462e8;color:white;border:0;padding:12px 18px;border-radius:9px;font-weight:600;cursor:pointer;font-size:12px;box-shadow:0 5px 15px #7462e833}
-.add-btn:hover{background:#5e4bd1}
+body{font-family:Inter,sans-serif;background:var(--bg);color:#24283d}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{
+ position:fixed;top:0;bottom:0;left:0;width:245px;
+ background:var(--navy);color:white;padding:25px 17px;
+ display:flex;flex-direction:column;z-index:20;
+ transition:.25s;
+}
+.logo{font-size:23px;font-weight:800;padding:5px 10px 38px}
+.logo b{background:var(--purple);padding:8px 11px;border-radius:10px;margin-right:8px}
+.logo span{color:#a99cff}
+.menu-title{font-size:10px;letter-spacing:1.5px;color:#8389a2;padding:0 12px 13px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav a{color:#a8acc1;text-decoration:none;padding:12px 13px;border-radius:9px;font-size:12px;display:flex;gap:12px;align-items:center}
+.nav a:hover,.nav a.active{background:#302c5a;color:white}
+.nav a.active{border-left:3px solid #a99aff}
+.nav i{font-style:normal;font-size:17px;width:20px;text-align:center}
+.sidebar-bottom{margin-top:auto}
+.profile{border-top:1px solid #363a53;margin-top:18px;padding:18px 8px 0;display:flex;align-items:center;gap:11px}
+.avatar{width:36px;height:36px;background:#7868ed;border-radius:50%;display:grid;place-items:center;font-weight:bold}
+.profile small{display:block;font-size:10px;color:#9ca2b8;margin-top:4px}
+.main{margin-left:245px;padding:27px 35px;max-width:1700px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:12px}
+.top-left{display:flex;align-items:center;gap:12px}
+.topbar h2{font-size:23px}
+.topbar p{font-size:11px;color:var(--muted);margin-top:6px}
+.actions{display:flex;gap:9px;align-items:center}
+.btn{border:0;border-radius:9px;padding:11px 15px;font-size:11px;font-weight:600}
+.primary{background:var(--purple);color:white;box-shadow:0 5px 15px #7462e833}
+.primary:hover{background:#5d4bd0}
+.secondary{background:white;color:#555c70;border:1px solid var(--border)}
+.mobile-menu{display:none}
 .page{display:none}
 .page.active{display:block}
-.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:22px}
-.card,.panel{background:white;border-radius:14px;padding:21px;border:1px solid #eff0f5}
-.card{box-shadow:0 3px 15px #1c244008}
-.card-top{display:flex;justify-content:space-between;align-items:center;color:#8b90a1;font-size:12px}
-.icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px}
-.purple{background:#f0edff;color:#7661e8}
-.green{background:#e6f8ef;color:#20a56b}
-.red{background:#fff0f0;color:#e66b6b}
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.card,.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:19px}
+.card-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)}
+.icon{width:37px;height:37px;border-radius:10px;display:grid;place-items:center;font-size:18px}
+.purple{background:#f0edff;color:#7462e8}
+.green{background:#e8f8ef;color:#20a36a}
+.red{background:#fff0f0;color:#e46b6b}
 .blue{background:#eaf2ff;color:#548ce9}
-.amount{font-size:24px;font-weight:700;margin:16px 0 9px}
-.trend{font-size:10px;color:#20a56b}
-.content{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;margin-bottom:22px}
-.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.panel-heading h3,.panel h3{font-size:14px}
-.panel-heading p,.sub{font-size:11px;color:#969bad;margin-top:6px}
-.tag{background:#f3f1ff;color:#7661e8;border-radius:6px;padding:8px;font-size:10px}
-.chart-wrap{height:245px;position:relative}
-.budget-total{font-size:23px;margin:20px 0 14px}
-.budget-total small{font-size:12px;color:#969bad;font-weight:400}
-.progress{height:8px;background:#f0f0f5;border-radius:20px;overflow:hidden;margin:12px 0}
-.progress div{height:100%;background:#7764e9;border-radius:20px}
-.budget-note{font-size:10px;color:#969bad;margin-bottom:23px}
-.budget-item{display:flex;justify-content:space-between;align-items:center;margin:17px 0;font-size:11px}
-.budget-item strong{font-size:11px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
-.dot1{background:#7664e9}.dot2{background:#4b9de8}.dot3{background:#f3a65a}.dot4{background:#9da4b5}
-.transactions{margin-top:0}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th{text-align:left;color:#989daf;font-size:10px;font-weight:500;padding:12px 10px;border-bottom:1px solid #f0f0f4}
-td{padding:15px 10px;border-bottom:1px solid #f4f4f7;font-size:11px}
-td strong{font-weight:600}
-.status{padding:5px 9px;border-radius:20px;background:#e9f8ef;color:#24a36b;font-size:9px}
-.negative{color:#e46b6b}.positive{color:#21a36a}
+.amount{font-size:22px;font-weight:700;margin:14px 0 8px;word-break:break-word}
+.hint{font-size:10px;color:var(--muted)}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+.content-grid{grid-template-columns:1.65fr 1fr;margin-bottom:17px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:19px}
+.panel-heading h3,.panel h3{font-size:13px}
+.panel-heading p,.sub{font-size:10px;color:var(--muted);margin-top:5px}
+.tag{font-size:9px;padding:7px 9px;border-radius:6px;background:#f1efff;color:var(--purple)}
+.chart-wrap{height:235px;position:relative}
+.budget-total{font-size:22px;margin:17px 0 12px}
+.budget-total small{font-size:11px;color:var(--muted);font-weight:400}
+.progress{height:7px;background:#f0f0f5;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:var(--purple);border-radius:20px}
+.budget-item{display:flex;justify-content:space-between;gap:10px;font-size:10px;margin:16px 0}
+.budget-item strong{font-size:10px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px}
 .table-wrap{overflow-x:auto}
-.text-btn{border:0;background:none;color:#7664e9;font-size:11px;cursor:pointer}
-.page-panel{min-height:300px}
-.budget-block{margin-top:28px}
-.budget-block .budget-item{font-size:13px}
-.bar-orange{background:#f3a65a!important}
-.bar-green{background:#29b47a!important}
-.insight{background:#f5f2ff;padding:20px;border-radius:12px;margin:20px 0;color:#51429a;font-size:12px;line-height:1.8}
-.insight-icon{font-size:30px;color:#7664e9;margin-bottom:15px}
-.modal{display:none;position:fixed;inset:0;background:#10142688;z-index:30;align-items:center;justify-content:center;padding:15px}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th{text-align:left;color:#999eae;font-size:9px;font-weight:500;padding:12px 9px;border-bottom:1px solid var(--border)}
+td{font-size:10px;padding:14px 9px;border-bottom:1px solid #f4f4f7}
+td strong{font-weight:600}
+.status{background:#e8f8ef;color:#20a36a;border-radius:20px;padding:5px 8px;font-size:9px}
+.status.late{background:#fff0ed;color:#dc705e}
+.text-btn{border:0;background:none;color:var(--purple);font-size:10px}
+.page-title{margin-bottom:18px}
+.page-title h3{font-size:15px}
+.page-title p{font-size:11px;color:var(--muted);margin-top:5px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}
+.toolbar input,.toolbar select{max-width:220px}
+input,select,textarea{
+ width:100%;padding:11px;border:1px solid #e5e6ed;border-radius:8px;
+ outline:none;font-size:11px;background:white;color:#292d42;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+label{display:block;font-size:10px;font-weight:600;margin:13px 0 7px;color:#646a7c}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:#11152c88;z-index:50;display:none;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
-.modal-box{background:white;border-radius:16px;padding:25px;width:100%;max-width:420px}
-.modal-heading{display:flex;justify-content:space-between;margin-bottom:25px}
-.modal-heading h3{font-size:18px}
-.close{border:0;background:#f2f2f7;width:30px;height:30px;border-radius:8px;cursor:pointer}
-label{display:block;font-size:11px;margin:15px 0 7px;color:#656b7e}
-input,select{width:100%;padding:12px;border:1px solid #e6e7ee;border-radius:8px;outline:none;font-family:inherit;font-size:12px;background:white}
-input:focus,select:focus{border-color:#7664e9}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.full{width:100%;margin-top:22px}
-.empty{padding:30px;text-align:center;color:#9296a5;font-size:12px}
-.menu-toggle{display:none}
-@media(max-width:1050px){.summary{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}}
-@media(max-width:700px){
-.sidebar{transform:translateX(-100%);transition:.25s}
-.sidebar.open{transform:translateX(0)}
-.main{margin-left:0;width:100%;padding:22px 15px}
-.menu-toggle{display:block;background:white;border:1px solid #eee;padding:9px 12px;border-radius:8px;cursor:pointer;margin-right:12px}
-.topbar{align-items:flex-start;gap:10px}
-.topbar h2{font-size:19px}
-.top-left{display:flex;align-items:center}
-.topbar p{font-size:10px}
-.add-btn{padding:11px;font-size:10px}
-.summary{gap:10px}
-.card{padding:14px}
-.amount{font-size:18px}
-.card-top{font-size:10px}
-.content{gap:12px}
-.panel{padding:15px}
+.modal-box{background:white;border-radius:15px;padding:23px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.modal-head h3{font-size:17px}
+.close{border:0;background:#f1f1f6;border-radius:7px;width:29px;height:29px}
+.full-btn{width:100%;margin-top:18px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.alert{border-radius:9px;padding:13px;margin:10px 0;font-size:10px;line-height:1.7}
+.alert.warning{background:#fff5e9;color:#a66c25}
+.alert.info{background:#f0efff;color:#6654bd}
+.alert.success{background:#e9f8ef;color:#23865c}
+.chat-box{height:370px;overflow:auto;background:#f8f8fc;border-radius:12px;padding:15px;margin:15px 0}
+.message{max-width:85%;padding:11px 13px;border-radius:12px;margin-bottom:12px;font-size:11px;line-height:1.7}
+.bot{background:white;border:1px solid var(--border)}
+.user{background:#7462e8;color:white;margin-left:auto}
+.chat-form{display:flex;gap:8px}
+.chat-form input{flex:1;min-width:0}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.quick button{border:1px solid #e5e1ff;background:white;color:#7663db;padding:7px 10px;border-radius:20px;font-size:9px}
+.feature-grid{grid-template-columns:repeat(2,1fr)}
+.feature{border:1px solid var(--border);border-radius:11px;padding:16px;margin-top:12px}
+.feature h4{font-size:11px;margin-bottom:7px}
+.feature p{font-size:10px;color:var(--muted);line-height:1.7}
+.upload-area{border:2px dashed #dcd8fa;border-radius:12px;padding:28px;text-align:center;background:#faf9ff}
+.upload-area p{font-size:11px;color:var(--muted);margin:9px}
+.result{background:#f5f4ff;padding:15px;border-radius:10px;margin-top:15px;font-size:11px;line-height:1.8;white-space:pre-wrap}
+.forecast{font-size:27px;font-weight:700;color:var(--purple);margin:15px 0}
+.mobile-overlay{display:none}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+@media(max-width:720px){
+ .sidebar{transform:translateX(-100%)}
+ .sidebar.open{transform:translateX(0)}
+ .mobile-overlay.show{display:block;position:fixed;inset:0;background:#0005;z-index:15}
+ .main{margin:0;padding:18px 13px}
+ .mobile-menu{display:block;border:1px solid var(--border);background:white;padding:9px 11px;border-radius:8px}
+ .topbar h2{font-size:18px}
+ .topbar p{font-size:9px}
+ .topbar{align-items:flex-start}
+ .actions .btn{padding:10px;font-size:9px}
+ .stats{gap:9px}
+ .card{padding:13px}
+ .amount{font-size:17px}
+ .card-top{font-size:9px}
+ .icon{width:30px;height:30px}
+ .content-grid{gap:12px}
+ .panel{padding:14px}
+ .form-grid,.feature-grid{grid-template-columns:1fr}
+ .toolbar input,.toolbar select{max-width:100%;flex:1}
+ .chart-wrap{height:210px}
+}
+@media(max-width:390px){
+ .topbar .primary{font-size:8px;padding:9px}
+ .amount{font-size:15px}
 }
 </style>
 </head>
 
 <body>
+<div class="mobile-overlay" id="overlay" onclick="toggleMenu()"></div>
 <div class="app">
 
 <aside class="sidebar" id="sidebar">
-  <div class="logo"><b>S</b> Spend<span>Lens.</span></div>
-  <p class="menu-title">MAIN MENU</p>
-
-  <nav class="nav">
-    <a href="#" class="active" data-page="dashboard"><span class="ico">▦</span> Dashboard</a>
-    <a href="#" data-page="transactions"><span class="ico">⇄</span> Transactions</a>
-    <a href="#" data-page="budgets"><span class="ico">◷</span> Budgets</a>
-    <a href="#" data-page="reports"><span class="ico">▥</span> Reports</a>
-    <a href="#" data-page="insights"><span class="ico">✧</span> AI Insights</a>
-  </nav>
-
-  <div class="bottom">
-    <nav class="nav">
-      <a href="#" data-page="settings"><span class="ico">⚙</span> Settings</a>
-    </nav>
-    <div class="profile">
-      <div class="avatar">A</div>
-      <div><strong style="font-size:12px">My Account</strong><small>Personal Finance</small></div>
-    </div>
+ <div class="logo"><b>S</b>Spend<span>Lens.</span></div>
+ <p class="menu-title">WORKSPACE</p>
+ <nav class="nav">
+  <a class="active" href="#" data-page="dashboard"><i>▦</i>Dashboard</a>
+  <a href="#" data-page="transactions"><i>⇄</i>Income & Expenses</a>
+  <a href="#" data-page="budgets"><i>◷</i>Budget Management</a>
+  <a href="#" data-page="cashflow"><i>▥</i>Cash Flow</a>
+  <a href="#" data-page="udhaar"><i>👥</i>Udhaar Tracker</a>
+  <a href="#" data-page="reports"><i>▤</i>Reports & Forecast</a>
+ </nav>
+ <p class="menu-title" style="margin-top:27px">INTELLIGENCE</p>
+ <nav class="nav">
+  <a href="#" data-page="assistant"><i>✧</i>AI Assistant</a>
+  <a href="#" data-page="insights"><i>◈</i>AI Insights</a>
+  <a href="#" data-page="receipt"><i>▧</i>Receipt Scanner</a>
+ </nav>
+ <div class="sidebar-bottom">
+  <nav class="nav"><a href="#" data-page="settings"><i>⚙</i>Settings</a></nav>
+  <div class="profile">
+   <div class="avatar">A</div>
+   <div><strong style="font-size:11px">My Business</strong><small>Business Account</small></div>
   </div>
+ </div>
 </aside>
 
 <main class="main">
 <header class="topbar">
-  <div class="top-left">
-    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
-    <div>
-      <h2 id="heading">Dashboard</h2>
-      <p id="subtitle">Welcome back! Here's your financial overview.</p>
-    </div>
-  </div>
-  <button class="add-btn" onclick="openModal()">+ Add Transaction</button>
+ <div class="top-left">
+  <button class="mobile-menu" onclick="toggleMenu()">☰</button>
+  <div><h2 id="heading">Dashboard</h2><p id="subtitle">Your business financial overview.</p></div>
+ </div>
+ <div class="actions">
+  <button class="btn secondary" onclick="navigate('assistant')">✧ Ask AI</button>
+  <button class="btn primary" onclick="openTransaction()">+ Add Entry</button>
+ </div>
 </header>
 
 <!-- DASHBOARD -->
 <section class="page active" id="dashboard">
-<div class="summary">
-  <div class="card">
-    <div class="card-top">Total Balance <span class="icon purple">Rs</span></div>
-    <div class="amount" id="balance">Rs. 85,500</div>
-    <span class="trend">↑ Your current balance</span>
-  </div>
-  <div class="card">
-    <div class="card-top">Total Income <span class="icon green">↗</span></div>
-    <div class="amount" id="income">Rs. 120,000</div>
-    <span class="trend">↑ Money received</span>
-  </div>
-  <div class="card">
-    <div class="card-top">Total Expenses <span class="icon red">↘</span></div>
-    <div class="amount" id="expenses">Rs. 34,500</div>
-    <span class="trend" style="color:#e46b6b">Your spending</span>
-  </div>
-  <div class="card">
-    <div class="card-top">Net Savings <span class="icon blue">★</span></div>
-    <div class="amount" id="savings">Rs. 85,500</div>
-    <span class="trend">Income minus expenses</span>
-  </div>
-</div>
-
-<div class="content">
+ <div id="alerts"></div>
+ <div class="grid stats">
+  <div class="card"><div class="card-top">Cash Balance <span class="icon purple">Rs</span></div><div class="amount" id="balance">Rs. 0</div><div class="hint">Income minus expenses</div></div>
+  <div class="card"><div class="card-top">Total Income <span class="icon green">↗</span></div><div class="amount" id="income">Rs. 0</div><div class="hint positive">Money received</div></div>
+  <div class="card"><div class="card-top">Total Expenses <span class="icon red">↘</span></div><div class="amount" id="expenses">Rs. 0</div><div class="hint">Business spending</div></div>
+  <div class="card"><div class="card-top">Net Profit / Loss <span class="icon blue">✧</span></div><div class="amount" id="profit">Rs. 0</div><div class="hint">Income - Expenses</div></div>
+ </div>
+ <div class="grid content-grid">
   <div class="panel">
-    <div class="panel-heading">
-      <div><h3>Cash Flow</h3><p>Income and expenses overview</p></div>
-      <span class="tag">6 Months</span>
-    </div>
-    <div class="chart-wrap"><canvas id="cashChart"></canvas></div>
+   <div class="panel-heading"><div><h3>Cash Flow Analysis</h3><p>Income vs expenses</p></div><span class="tag">6 Months</span></div>
+   <div class="chart-wrap"><canvas id="cashChart"></canvas></div>
   </div>
-
   <div class="panel">
-    <div class="panel-heading"><div><h3>Monthly Budget</h3><p>Your spending progress</p></div></div>
-    <h2 class="budget-total" id="budgetTotal">Rs. 34,500 <small>/ Rs. 50,000</small></h2>
-    <div class="progress"><div id="budgetProgress" style="width:69%"></div></div>
-    <p class="budget-note" id="budgetNote">69% of your monthly budget used</p>
-    <div class="budget-item"><span><i class="dot dot1"></i>Food & Dining</span><strong>Rs. 12,000</strong></div>
-    <div class="budget-item"><span><i class="dot dot2"></i>Transport</span><strong>Rs. 8,500</strong></div>
-    <div class="budget-item"><span><i class="dot dot3"></i>Shopping</span><strong>Rs. 7,000</strong></div>
-    <div class="budget-item"><span><i class="dot dot4"></i>Others</span><strong>Rs. 7,000</strong></div>
+   <div class="panel-heading"><div><h3>Monthly Budget</h3><p>Spending performance</p></div><span class="tag">This Month</span></div>
+   <h2 class="budget-total" id="budgetText">Rs. 0 <small>/ Rs. 50,000</small></h2>
+   <div class="progress"><div id="budgetBar" style="width:0%"></div></div>
+   <p class="hint" id="budgetHint">Budget usage</p>
+   <div id="budgetSummary"></div>
   </div>
-</div>
-
-<div class="panel transactions">
-  <div class="panel-heading">
-    <div><h3>Recent Transactions</h3><p>Your latest financial activities</p></div>
-    <button class="text-btn" onclick="navigate('transactions')">View All →</button>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th></tr></thead>
-      <tbody id="recentList"></tbody>
-    </table>
-  </div>
-</div>
+ </div>
+ <div class="panel">
+  <div class="panel-heading"><div><h3>Recent Transactions</h3><p>Latest business activities</p></div><button class="text-btn" onclick="navigate('transactions')">View All →</button></div>
+  <div class="table-wrap"><table><thead><tr><th>DETAILS</th><th>CATEGORY</th><th>PAYMENT</th><th>DATE</th><th>AMOUNT</th></tr></thead><tbody id="recentList"></tbody></table></div>
+ </div>
 </section>
 
 <!-- TRANSACTIONS -->
 <section class="page" id="transactions">
-<div class="panel">
-  <div class="panel-heading">
-    <div><h3>All Transactions</h3><p>Manage and review your financial activities</p></div>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th></tr></thead>
-      <tbody id="allList"></tbody>
-    </table>
-  </div>
-</div>
+ <div class="page-title"><h3>Income & Expense Management</h3><p>Record every business transaction.</p></div>
+ <div class="toolbar">
+  <input id="searchTx" placeholder="Search transactions..." oninput="renderTransactions()">
+  <select id="filterTx" onchange="renderTransactions()"><option value="all">All Types</option><option value="income">Income</option><option value="expense">Expenses</option></select>
+  <button class="btn primary" onclick="openTransaction()">+ Add Entry</button>
+ </div>
+ <div class="panel"><div class="table-wrap"><table><thead><tr><th>DETAILS</th><th>TYPE</th><th>CATEGORY</th><th>PAYMENT</th><th>DATE</th><th>AMOUNT</th></tr></thead><tbody id="allList"></tbody></table></div></div>
 </section>
 
 <!-- BUDGETS -->
 <section class="page" id="budgets">
-<div class="panel page-panel">
-  <h3>Budget Management</h3>
-  <p class="sub">Track your monthly spending limits.</p>
-  <div id="budgetBlocks"></div>
-</div>
+ <div class="page-title"><h3>Budget Management</h3><p>Set limits and monitor spending.</p></div>
+ <div class="panel">
+  <div class="panel-heading"><div><h3>Monthly Category Budgets</h3><p>Spending compared to your limits</p></div><button class="btn primary" onclick="addBudget()">+ Set Budget</button></div>
+  <div id="budgetList"></div>
+ </div>
+</section>
+
+<!-- CASH FLOW -->
+<section class="page" id="cashflow">
+ <div class="page-title"><h3>Cash Flow Analysis</h3><p>Understand where money comes from and where it goes.</p></div>
+ <div class="grid stats">
+  <div class="card"><div class="hint">Total Inflow</div><div class="amount positive" id="flowIn">Rs. 0</div></div>
+  <div class="card"><div class="hint">Total Outflow</div><div class="amount negative" id="flowOut">Rs. 0</div></div>
+  <div class="card"><div class="hint">Net Cash Flow</div><div class="amount" id="flowNet">Rs. 0</div></div>
+  <div class="card"><div class="hint">Outstanding Udhaar</div><div class="amount" id="flowDebt">Rs. 0</div></div>
+ </div>
+ <div class="panel"><div class="panel-heading"><div><h3>Monthly Cash Movement</h3><p>Income and expenses by month</p></div></div><div class="chart-wrap"><canvas id="flowChart"></canvas></div></div>
+</section>
+
+<!-- UDHAAR -->
+<section class="page" id="udhaar">
+ <div class="page-title"><h3>Udhaar Tracker</h3><p>Track money customers owe your business.</p></div>
+ <div class="grid stats">
+  <div class="card"><div class="hint">Total Outstanding</div><div class="amount" id="debtTotal">Rs. 0</div></div>
+  <div class="card"><div class="hint">Customers</div><div class="amount" id="debtCustomers">0</div></div>
+  <div class="card"><div class="hint">Overdue Amount</div><div class="amount negative" id="debtLate">Rs. 0</div></div>
+  <div class="card"><div class="hint">Collected</div><div class="amount positive" id="debtPaid">Rs. 0</div></div>
+ </div>
+ <div class="panel">
+  <div class="panel-heading"><div><h3>Customer Udhaar Records</h3><p>Manage pending and overdue payments.</p></div><button class="btn primary" onclick="openDebt()">+ Add Udhaar</button></div>
+  <div class="table-wrap"><table><thead><tr><th>CUSTOMER</th><th>PHONE</th><th>AMOUNT</th><th>DUE DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="debtList"></tbody></table></div>
+ </div>
 </section>
 
 <!-- REPORTS -->
 <section class="page" id="reports">
-<div class="panel">
-  <div class="panel-heading"><div><h3>Financial Reports</h3><p>Your financial performance overview</p></div></div>
-  <div class="chart-wrap"><canvas id="reportChart"></canvas></div>
-</div>
+ <div class="page-title"><h3>Reports & Forecasting</h3><p>Financial performance and future estimates.</p></div>
+ <div class="grid content-grid">
+  <div class="panel"><h3>Profit & Loss Summary</h3><p class="sub">Based on recorded transactions</p><div id="plReport" class="result"></div><button class="btn primary" style="margin-top:15px" onclick="downloadPDF()">Download PDF Report</button><button class="btn secondary" style="margin:15px 0 0 6px" onclick="downloadCSV()">Export CSV</button></div>
+  <div class="panel"><h3>Profit Prediction</h3><p class="sub">Simple estimate using recent transaction data</p><div class="forecast" id="prediction">Rs. 0</div><p class="hint" id="predictionText">Estimated next period result</p><div class="alert info">This is a basic estimate, not a guaranteed forecast. More historical data improves the analysis.</div></div>
+ </div>
+ <div class="panel"><div class="panel-heading"><div><h3>Income & Expenses</h3><p>Financial comparison</p></div></div><div class="chart-wrap"><canvas id="reportChart"></canvas></div></div>
 </section>
 
-<!-- AI INSIGHTS -->
-<section class="page" id="insights">
-<div class="panel page-panel">
-  <div class="insight-icon">✧</div>
-  <h3>AI Financial Insights</h3>
-  <p class="sub">Understand your spending with smart analysis.</p>
-  <div class="insight" id="insightResult">
-    Welcome to SpendLens! Analyze your transactions to get a spending summary.
+<!-- AI ASSISTANT -->
+<section class="page" id="assistant">
+ <div class="page-title"><h3>SpendLens AI Assistant ✧</h3><p>Ask about your business finances in English or Roman Urdu.</p></div>
+ <div class="panel">
+  <div class="chat-box" id="chatBox"><div class="message bot">Assalam-o-Alaikum! 👋 I'm your SpendLens Finance Assistant. Aap mujh se apne business ke income, expenses, profit aur udhaar ke baare mein pooch sakte hain.<br><br>Try: "Is mahine ka profit kitna hai?"</div></div>
+  <div class="quick">
+   <button onclick="quickAsk('Is mahine ka profit kitna hai?')">Monthly Profit</button>
+   <button onclick="quickAsk('Total expenses kitne hain?')">Total Expenses</button>
+   <button onclick="quickAsk('Kitna udhaar baqi hai?')">Udhaar Balance</button>
+   <button onclick="quickAsk('How can I save money?')">Saving Tips</button>
   </div>
-  <button class="add-btn" onclick="analyze()">✧ Analyze My Spending</button>
-</div>
+  <form class="chat-form" onsubmit="sendChat(event)"><input id="chatInput" placeholder="Ask in English or Roman Urdu..." required><button class="btn primary">Send ↑</button></form>
+ </div>
+ <div class="alert info">Demo mode: responses are generated from your locally recorded data. Connect a real AI model through FastAPI for intelligent natural-language answers.</div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="page" id="insights">
+ <div class="page-title"><h3>AI Financial Insights ✧</h3><p>Find unusual spending and cost-saving opportunities.</p></div>
+ <div class="panel">
+  <div class="panel-heading"><div><h3>Business Analysis</h3><p>Analyze your recorded financial activity</p></div><button class="btn primary" onclick="runInsights()">Analyze Now</button></div>
+  <div id="insightOutput"><div class="empty">Click Analyze Now to generate your financial insights.</div></div>
+ </div>
+ <div class="grid feature-grid" style="margin-top:15px">
+  <div class="panel"><h3>Financial Analysis Agent</h3><p class="sub">Income, expenses and profit analysis.</p></div>
+  <div class="panel"><h3>Forecasting Agent</h3><p class="sub">Future financial estimates.</p></div>
+  <div class="panel"><h3>Insights Agent</h3><p class="sub">Unusual spending and savings opportunities.</p></div>
+  <div class="panel"><h3>Report Agent</h3><p class="sub">Financial report generation.</p></div>
+ </div>
+</section>
+
+<!-- RECEIPT -->
+<section class="page" id="receipt">
+ <div class="page-title"><h3>Smart Receipt Scanner</h3><p>Upload a receipt image to extract text using OCR.</p></div>
+ <div class="panel">
+  <div class="upload-area">
+   <div style="font-size:30px">▧</div><h3 style="margin-top:10px">Upload Receipt</h3>
+   <p>Choose a JPG or PNG image of your receipt.</p>
+   <input type="file" id="receiptFile" accept="image/*" style="max-width:260px;margin:auto">
+   <button class="btn primary" style="margin-top:15px" onclick="scanReceipt()">Scan Receipt</button>
+  </div>
+  <div id="ocrStatus" class="hint" style="margin-top:15px"></div>
+  <div id="ocrResult"></div>
+ </div>
 </section>
 
 <!-- SETTINGS -->
 <section class="page" id="settings">
-<div class="panel page-panel">
-  <h3>Settings</h3>
-  <p class="sub">Manage your application preferences.</p>
-  <div class="budget-block">
-    <label>Account Name</label>
-    <input id="accountName" value="My Account">
-    <label>Currency</label>
-    <select><option>PKR - Pakistani Rupee</option><option>USD - US Dollar</option></select>
-    <button class="add-btn" style="margin-top:20px" onclick="saveSettings()">Save Settings</button>
-  </div>
-</div>
+ <div class="page-title"><h3>Business Settings</h3><p>Customize your SpendLens workspace.</p></div>
+ <div class="panel">
+  <label>Business Name</label><input id="businessName" placeholder="My Business">
+  <label>Currency</label><select><option>PKR - Pakistani Rupee (Rs.)</option></select>
+  <label>Monthly Budget (PKR)</label><input type="number" id="monthlyBudget" value="50000">
+  <button class="btn primary" style="margin-top:17px" onclick="saveSettings()">Save Settings</button>
+ </div>
 </section>
 </main>
 </div>
 
-<!-- ADD TRANSACTION MODAL -->
-<div class="modal" id="modal">
-<div class="modal-box">
-  <div class="modal-heading">
-    <h3>Add Transaction</h3>
-    <button class="close" onclick="closeModal()">✕</button>
+<!-- TRANSACTION MODAL -->
+<div class="modal" id="txModal"><div class="modal-box">
+ <div class="modal-head"><h3>Add Business Entry</h3><button class="close" onclick="closeModal('txModal')">✕</button></div>
+ <form id="txForm">
+  <div class="form-grid">
+   <div class="full"><label>Description</label><input id="txName" placeholder="e.g. Daily shop sales" required></div>
+   <div><label>Amount (PKR)</label><input id="txAmount" type="number" min="1" required></div>
+   <div><label>Type</label><select id="txType"><option value="income">Income / Sale</option><option value="expense">Expense</option></select></div>
+   <div><label>Category</label><select id="txCategory"><option>Sales</option><option>Food</option><option>Inventory</option><option>Transport</option><option>Bills</option><option>Rent</option><option>Salary</option><option>Shopping</option><option>Other</option></select></div>
+   <div><label>Payment Method</label><select id="txPayment"><option>Cash</option><option>JazzCash</option><option>Easypaisa</option><option>Bank</option></select></div>
+   <div class="full"><label>Date</label><input id="txDate" type="date" required></div>
   </div>
-  <form id="transactionForm">
-    <label>Transaction Name</label>
-    <input id="tName" placeholder="e.g. Grocery Shopping" required>
-    <label>Amount (Rs.)</label>
-    <input id="tAmount" type="number" min="1" placeholder="Enter amount" required>
-    <div class="form-row">
-      <div>
-        <label>Type</label>
-        <select id="tType"><option value="expense">Expense</option><option value="income">Income</option></select>
-      </div>
-      <div>
-        <label>Category</label>
-        <select id="tCategory">
-          <option>Food</option><option>Transport</option><option>Bills</option>
-          <option>Shopping</option><option>Education</option><option>Other</option>
-        </select>
-      </div>
-    </div>
-    <button class="add-btn full" type="submit">Save Transaction</button>
-  </form>
-</div>
-</div>
+  <button class="btn primary full-btn">Save Transaction</button>
+ </form>
+ <div class="alert info">Tip: You can also use the AI assistant to create an entry from a sentence.</div>
+</div></div>
+
+<!-- UDHAAR MODAL -->
+<div class="modal" id="debtModal"><div class="modal-box">
+ <div class="modal-head"><h3>Add Customer Udhaar</h3><button class="close" onclick="closeModal('debtModal')">✕</button></div>
+ <form id="debtForm">
+  <label>Customer Name</label><input id="dName" required>
+  <label>Phone Number (Optional)</label><input id="dPhone">
+  <label>Amount (PKR)</label><input id="dAmount" type="number" min="1" required>
+  <label>Due Date</label><input id="dDate" type="date" required>
+  <button class="btn primary full-btn">Save Udhaar</button>
+ </form>
+</div></div>
 
 <script>
-// Sample financial data
-let transactions = [
-{name:"Monthly Salary",category:"Income",date:"18 Dec 2026",amount:120000,type:"income"},
-{name:"Grocery Shopping",category:"Food",date:"17 Dec 2026",amount:12000,type:"expense"},
-{name:"Fuel & Transport",category:"Transport",date:"16 Dec 2026",amount:8500,type:"expense"},
-{name:"Online Shopping",category:"Shopping",date:"14 Dec 2026",amount:7000,type:"expense"},
-{name:"Electricity Bill",category:"Bills",date:"12 Dec 2026",amount:7000,type:"expense"}
-];
+// ---------------- DATA & STORAGE ----------------
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>"Rs. "+Math.round(n).toLocaleString("en-PK");
+const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+let transactions=load("sl_transactions",[
+ {id:1,name:"Daily Shop Sales",amount:25000,type:"income",category:"Sales",payment:"Cash",date:today()},
+ {id:2,name:"Inventory Purchase",amount:8500,type:"expense",category:"Inventory",payment:"Bank",date:today()},
+ {id:3,name:"Transport",amount:1500,type:"expense",category:"Transport",payment:"Cash",date:today()},
+ {id:4,name:"Customer Payment",amount:10000,type:"income",category:"Sales",payment:"JazzCash",date:today()}
+]);
+let debts=load("sl_debts",[]);
+let budgets=load("sl_budgets",[
+ {category:"Inventory",limit:25000},
+ {category:"Transport",limit:10000},
+ {category:"Bills",limit:8000},
+ {category:"Rent",limit:12000}
+]);
+let settings=load("sl_settings",{name:"My Business",budget:50000});
+let charts={};
 
-const money = n => "Rs. " + n.toLocaleString("en-PK");
-
-function toggleMenu(){
- document.getElementById("sidebar").classList.toggle("open");
+function save(){
+ localStorage.setItem("sl_transactions",JSON.stringify(transactions));
+ localStorage.setItem("sl_debts",JSON.stringify(debts));
+ localStorage.setItem("sl_budgets",JSON.stringify(budgets));
+ localStorage.setItem("sl_settings",JSON.stringify(settings));
+}
+function totals(){
+ let income=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+ let expense=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+ return {income,expense,profit:income-expense};
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function monthTransactions(){
+ const m=new Date().toISOString().slice(0,7);
+ return transactions.filter(t=>t.date.startsWith(m));
+}
+function currentExpense(category){
+ return monthTransactions().filter(t=>t.type==="expense"&&t.category===category).reduce((s,t)=>s+t.amount,0);
 }
 
+// ---------------- NAVIGATION ----------------
+const titles={
+ dashboard:"Dashboard",transactions:"Income & Expenses",budgets:"Budget Management",
+ cashflow:"Cash Flow Analysis",udhaar:"Udhaar Tracker",reports:"Reports & Forecasting",
+ assistant:"AI Assistant",insights:"AI Insights",receipt:"Receipt Scanner",settings:"Settings"
+};
 function navigate(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  document.querySelectorAll(".nav a").forEach(a=>a.classList.remove("active"));
  document.getElementById(page).classList.add("active");
  document.querySelector(`[data-page="${page}"]`).classList.add("active");
- const titles={dashboard:"Dashboard",transactions:"Transactions",budgets:"Budgets",reports:"Reports",insights:"AI Insights",settings:"Settings"};
  document.getElementById("heading").textContent=titles[page];
- document.getElementById("subtitle").textContent="Manage your personal finances with SpendLens.";
+ document.getElementById("subtitle").textContent="Manage your business finances with SpendLens.";
+ closeMenu();
+ renderPage(page);
+}
+document.querySelectorAll(".nav a").forEach(a=>a.onclick=e=>{e.preventDefault();navigate(a.dataset.page)});
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+function closeMenu(){
  document.getElementById("sidebar").classList.remove("open");
- if(page==="reports")setTimeout(drawReport,50);
+ document.getElementById("overlay").classList.remove("show");
+}
+function renderPage(page){
+ if(page==="dashboard")renderDashboard();
+ if(page==="transactions")renderTransactions();
+ if(page==="budgets")renderBudgets();
+ if(page==="cashflow")renderCashflow();
+ if(page==="udhaar")renderDebts();
+ if(page==="reports")renderReports();
+ if(page==="settings"){
+ document.getElementById("businessName").value=settings.name;
+ document.getElementById("monthlyBudget").value=settings.budget;
+ }
 }
 
-document.querySelectorAll(".nav a").forEach(a=>{
- a.addEventListener("click",e=>{
- e.preventDefault();navigate(a.dataset.page);
- });
-});
-
-function openModal(){document.getElementById("modal").classList.add("show")}
-function closeModal(){document.getElementById("modal").classList.remove("show")}
-document.getElementById("modal").addEventListener("click",e=>{
- if(e.target.id==="modal")closeModal();
-});
-
-function update(){
- let income=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
- let expenses=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
- document.getElementById("balance").textContent=money(income-expenses+0);
- document.getElementById("income").textContent=money(income);
- document.getElementById("expenses").textContent=money(expenses);
- document.getElementById("savings").textContent=money(income-expenses);
- document.getElementById("budgetTotal").innerHTML=money(expenses)+" <small>/ Rs. 50,000</small>";
- let percent=Math.min(100,expenses/50000*100);
- document.getElementById("budgetProgress").style.width=percent+"%";
- document.getElementById("budgetNote").textContent=Math.round(percent)+"% of your monthly budget used";
- renderTables();
- renderBudgets();
+// ---------------- TRANSACTIONS ----------------
+function openTransaction(){
+ document.getElementById("txDate").value=today();
+ document.getElementById("txModal").classList.add("show");
 }
+function openDebt(){document.getElementById("dDate").value=today();document.getElementById("debtModal").classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+document.querySelectorAll(".modal").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("show")});
 
-function renderTables(){
- let rows=transactions.map(t=>`
- <tr>
- <td><strong>${escapeHTML(t.name)}</strong></td>
- <td>${escapeHTML(t.category)}</td>
- <td>${t.date}</td>
- <td class="${t.type==="income"?"positive":"negative"}">${t.type==="income"?"+":"-"}${money(t.amount)}</td>
- <td><span class="status">Completed</span></td>
- </tr>`).join("");
- document.getElementById("recentList").innerHTML=rows.slice(0,900)||"";
- document.getElementById("allList").innerHTML=rows||'<tr><td colspan="5" class="empty">No transactions yet.</td></tr>';
-}
-
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-document.getElementById("transactionForm").addEventListener("submit",e=>{
+document.getElementById("txForm").onsubmit=e=>{
  e.preventDefault();
- let name=document.getElementById("tName").value.trim();
- let amount=Number(document.getElementById("tAmount").value);
- if(!name||!Number.isFinite(amount)||amount<=0)return;
  transactions.unshift({
- name,amount,type:document.getElementById("tType").value,
- category:document.getElementById("tCategory").value,
- date:new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})
+ id:Date.now(),name:document.getElementById("txName").value.trim(),
+ amount:Number(document.getElementById("txAmount").value),
+ type:document.getElementById("txType").value,
+ category:document.getElementById("txCategory").value,
+ payment:document.getElementById("txPayment").value,
+ date:document.getElementById("txDate").value
  });
- update();
- closeModal();
- e.target.reset();
-});
+ save();e.target.reset();closeModal("txModal");refresh();
+};
 
-const budgetData=[
- {name:"Food & Dining",spent:12000,limit:15000,color:""},
- {name:"Transport",spent:8500,limit:10000,color:"bar-orange"},
- {name:"Shopping",spent:7000,limit:10000,color:"bar-green"}
-];
-
-function renderBudgets(){
- document.getElementById("budgetBlocks").innerHTML=budgetData.map(b=>`
- <div class="budget-block">
- <div class="budget-item"><span>${b.name}</span><strong>${money(b.spent)} / ${money(b.limit)}</strong></div>
- <div class="progress"><div class="${b.color}" style="width:${Math.min(100,b.spent/b.limit*100)}%"></div></div>
- </div>`).join("");
+function renderRows(list){
+ if(!list.length)return '<tr><td colspan="6" class="empty">No transactions found.</td></tr>';
+ return list.map(t=>`<tr>
+ <td><strong>${safe(t.name)}</strong></td>
+ <td>${t.type==="income"?"Income":"Expense"}</td>
+ <td>${safe(t.category)}</td><td>${safe(t.payment)}</td>
+ <td>${safe(t.date)}</td>
+ <td class="${t.type==="income"?"positive":"negative"}">${t.type==="income"?"+":"-"}${money(t.amount)}</td>
+ </tr>`).join("");
+}
+function renderTransactions(){
+ let q=(document.getElementById("searchTx").value||"").toLowerCase();
+ let type=document.getElementById("filterTx").value;
+ let list=transactions.filter(t=>(t.name+" "+t.category+" "+t.payment).toLowerCase().includes(q)&&(type==="all"||t.type===type));
+ document.getElementById("allList").innerHTML=renderRows(list);
 }
 
-function analyze(){
- let income=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
- let expenses=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
- let largest={name:"None",amount:0};
- transactions.filter(t=>t.type==="expense").forEach(t=>{
- if(t.amount>largest.amount)largest={name:t.category,amount:t.amount};
- });
- document.getElementById("insightResult").innerHTML=
- `<strong>Your Spending Summary</strong><br>
- Total Income: ${money(income)}<br>
- Total Expenses: ${money(expenses)}<br>
- Remaining Balance: ${money(income-expenses)}<br>
- Largest individual expense: ${largest.name} (${money(largest.amount)})<br><br>
- ${expenses>income?"Your recorded expenses exceed your income. Review your transactions.":"Your recorded expenses are within your income. Keep tracking your spending!"}`;
-}
+// ---------------- DASHBOARD ----------------
+function renderDashboard(){
+ const t=totals();
+ document.getElementById("balance").textContent=money(t.profit);
+ document.getElementById("income").textContent=money(t.income);
+ document.getElementById("expenses").textContent=money(t.expense);
+ document.getElementById("profit").textContent=money(t.profit);
+ document.getElementById("profit").className="amount "+(t.profit>=0?"positive":"negative");
+ document.getElementById("recentList").innerHTML=transactions.length?
+ transactions.slice(0,6).map(x=>`<tr><td><strong>${safe(x.name)}</strong></td><td>${safe(x.category)}</td><td>${safe(x.payment)}</td><td>${safe(x.date)}</td><td class="${x.type==="income"?"positive":"negative"}">${x.type==="income"?"+":"-"}${money(x.amount)}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">No records yet.</td></tr>';
 
-function saveSettings(){
- alert("Settings saved successfully!");
+ let expense=monthTransactions().filter(x=>x.type==="expense").reduce((s,x)=>s+x.amount,0);
+ let percent=expense/settings.budget*100;
+ document.getElementById("budgetText").innerHTML=`${money(expense)} <small>/ ${money(settings.budget)}</small>`;
+ document.getElementById("budgetBar").style.width=Math.min(100,percent)+"%";
+ document.getElementById("budgetHint").textContent=Math.round(percent)+"% of monthly budget used";
+ document.getElementById("budgetSummary").innerHTML=budgets.slice(0,4).map(b=>`
+ <div class="budget-item"><span>${safe(b.category)}</span><strong>${money(currentExpense(b.category))}</strong></div>`).join("");
+ let alerts=[];
+ if(percent>=80)alerts.push(`<div class="alert warning">⚠ Your monthly spending has reached ${Math.round(percent)}% of your budget.</div>`);
+ if(t.profit<0)alerts.push(`<div class="alert warning">Your recorded expenses are higher than income. Review your cash flow.</div>`);
+ if(!alerts.length)alerts.push(`<div class="alert success">✓ Your financial overview is ready. Keep recording your transactions.</div>`);
+ document.getElementById("alerts").innerHTML=alerts.join("");
+ drawCash();
 }
-
-let cashChart,reportChart;
+function drawChart(id,type,labels,datasets){
+ if(charts[id])charts[id].destroy();
+ const el=document.getElementById(id);if(!el)return;
+ charts[id]=new Chart(el,{type,data:{labels,datasets},options:{
+ responsive:true,maintainAspectRatio:false,
+ plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:8,font:{size:10}}}},
+ scales:type==="doughnut"?{}:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:"#f1f1f5"},ticks:{font:{size:9}}}}
+ }});
+}
 function drawCash(){
- if(cashChart)cashChart.destroy();
- cashChart=new Chart(document.getElementById("cashChart"),{
- type:"bar",
- data:{
- labels:["Jul","Aug","Sep","Oct","Nov","Dec"],
- datasets:[
- {label:"Income",data:[75000,90000,85000,100000,95000,120000],backgroundColor:"#7764e9",borderRadius:5},
- {label:"Expenses",data:[35000,40000,30000,45000,38000,34500],backgroundColor:"#65b6df",borderRadius:5}
- ]},
- options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:7,font:{size:10}}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:"#f1f1f5"},ticks:{font:{size:9}}}}}
- });
+ let labels=[],inc=[],exp=[];
+ for(let i=5;i>=0;i--){
+ let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);
+ let key=d.toISOString().slice(0,7);
+ labels.push(d.toLocaleDateString("en",{month:"short"}));
+ inc.push(transactions.filter(t=>t.date.startsWith(key)&&t.type==="income").reduce((s,t)=>s+t.amount,0));
+ exp.push(transactions.filter(t=>t.date.startsWith(key)&&t.type==="expense").reduce((s,t)=>s+t.amount,0));
+ }
+ drawChart("cashChart","bar",labels,[
+ {label:"Income",data:inc,backgroundColor:"#7664e9",borderRadius:5},
+ {label:"Expenses",data:exp,backgroundColor:"#62b3df",borderRadius:5}
+ ]);
 }
 
-function drawReport(){
- if(reportChart)reportChart.destroy();
- reportChart=new Chart(document.getElementById("reportChart"),{
- type:"doughnut",
- data:{labels:["Food","Transport","Shopping","Others"],
- datasets:[{data:[12000,8500,7000,7000],backgroundColor:["#7764e9","#55a6e4","#f3a65a","#a3a9b8"],borderWidth:0,hoverOffset:7}]},
- options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{usePointStyle:true,padding:25}}}}
- });
+// ---------------- BUDGETS ----------------
+function renderBudgets(){
+ document.getElementById("budgetList").innerHTML=budgets.map((b,i)=>{
+ let spent=currentExpense(b.category),pct=spent/b.limit*100;
+ return `<div style="margin:22px 0">
+ <div class="budget-item"><strong>${safe(b.category)}</strong><span>${money(spent)} / ${money(b.limit)}</span></div>
+ <div class="progress"><div style="width:${Math.min(100,pct)}%;background:${pct>=100?"#e46b6b":"#7462e8"}"></div></div>
+ <p class="hint">${Math.round(pct)}% used ${pct>=100?"• Budget exceeded":pct>=80?"• Approaching limit":"• Within budget"}</p>
+ </div>`;
+ }).join("")||'<div class="empty">No budgets configured.</div>';
+}
+function addBudget(){
+ let category=prompt("Enter budget category:");
+ if(!category)return;
+ let limit=Number(prompt("Enter monthly limit (PKR):"));
+ if(!limit||limit<=0)return alert("Enter a valid amount.");
+ budgets.push({category,limit});save();renderBudgets();renderDashboard();
 }
 
-update();
-drawCash();
+// ---------------- CASH FLOW ----------------
+function renderCashflow(){
+ const t=totals(),debt=debts.reduce((s,d)=>s+d.amount,0);
+ document.getElementById("flowIn").textContent=money(t.income);
+ document.getElementById("flowOut").textContent=money(t.expense);
+ document.getElementById("flowNet").textContent=money(t.profit);
+ document.getElementById("flowDebt").textContent=money(debt);
+ let labels=[],inc=[],exp=[];
+ for(let i=5;i>=0;i--){
+ let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);
+ let key=d.toISOString().slice(0,7);
+ labels.push(d.toLocaleDateString("en",{month:"short"}));
+ inc.push(transactions.filter(x=>x.date.startsWith(key)&&x.type==="income").reduce((s,x)=>s+x.amount,0));
+ exp.push(transactions.filter(x=>x.date.startsWith(key)&&x.type==="expense").reduce((s,x)=>s+x.amount,0));
+ }
+ drawChart("flowChart","line",labels,[
+ {label:"Income",data:inc,borderColor:"#7462e8",backgroundColor:"#7462e822",fill:true,tension:.3},
+ {label:"Expenses",data:exp,borderColor:"#e58a80",backgroundColor:"#e58a8022",fill:true,tension:.3}
+ ]);
+}
+
+// ---------------- UDHAAR ----------------
+document.getElementById("debtForm").onsubmit=e=>{
+ e.preventDefault();
+ debts.push({
+ id:Date.now(),name:document.getElementById("dName").value,
+ phone:document.getElementById("dPhone").value,
+ amount:Number(document.getElementById("dAmount").value),
+ due:document.getElementById("dDate").value
+ });
+ save();e.target.reset();closeModal("debtModal");renderDebts();
+};
+function renderDebts(){
+ let outstanding=debts.reduce((s,d)=>s+d.amount,0);
+ let overdue=debts.filter(d=>d.due<today()).reduce((s,d)=>s+d.amount,0);
+ document.getElementById("debtTotal").textContent=money(outstanding);
+ document.getElementById("debtCustomers").textContent=debts.length;
+ document.getElementById("debtLate").textContent=money(overdue);
+ document.getElementById("debtPaid").textContent=money(0);
+ document.getElementById("debtList").innerHTML=debts.length?debts.map(d=>`
+ <tr><td><strong>${safe(d.name)}</strong></td><td>${safe(d.phone||"-")}</td>
+ <td>${money(d.amount)}</td><td>${safe(d.due)}</td>
+ <td><span class="status ${d.due<today()?"late":""}">${d.due<today()?"Overdue":"Pending"}</span></td>
+ <td><button class="text-btn" onclick="remind(${d.id})">AI Reminder</button> <button class="text-btn" onclick="collect(${d.id})">Collected</button></td></tr>`).join(""):'<tr><td colspan="6" class="empty">No udhaar records yet.</td></tr>';
+}
+function remind(id){
+ let d=debts.find(x=>x.id===id);if(!d)return;
+ let msg=`Assalam-o-Alaikum ${d.name}, aap ke zimma ${money(d.amount)} ki payment baqi hai. Barah-e-karam payment clear kar dein. Shukriya!`;
+ navigator.clipboard?.writeText(msg).then(()=>alert("Reminder copied:\n"+msg)).catch(()=>alert(msg));
+}
+function collect(id){
+ if(!confirm("Mark this payment as collected?"))return;
+ debts=debts.filter(d=>d.id!==id);save();renderDebts();
+}
+
+// ---------------- REPORTS ----------------
+function renderReports(){
+ let t=totals();
+ document.getElementById("plReport").textContent=
+ `Total Income: ${money(t.income)}\nTotal Expenses: ${money(t.expense)}\nNet Profit/Loss: ${money(t.profit)}\nOutstanding Udhaar: ${money(debts.reduce((s,d)=>s+d.amount,0))}\n\nTransactions: ${transactions.length}`;
+ let avg=t.profit/Math.max(1,new Set(transactions.map(x=>x.date.slice(0,7))).size);
+ document.getElementById("prediction").textContent=money(avg);
+ document.getElementById("predictionText").textContent="Average monthly net result based on recorded months (basic estimate).";
+ drawChart("reportChart","doughnut",["Income","Expenses"],[
+ {label:"PKR",data:[t.income,t.expense],backgroundColor:["#7462e8","#e58a80"],borderWidth:0}
+ ]);
+}
+function downloadCSV(){
+ let rows=[["Description","Type","Category","Payment","Date","Amount"],...transactions.map(t=>[t.name,t.type,t.category,t.payment,t.date,t.amount])];
+ let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ downloadFile("\uFEFF"+csv,"spendlens-transactions.csv","text/csv");
+}
+function downloadPDF(){
+ if(!window.jspdf){alert("PDF library not loaded. Check internet connection.");return}
+ const t=totals(),doc=new jspdf.jsPDF();
+ doc.setFontSize(22);doc.text("SpendLens Financial Report",15,20);
+ doc.setFontSize(11);doc.text("Business: "+settings.name,15,32);
+ doc.text("Generated: "+today(),15,40);
+ doc.text("Total Income: "+money(t.income),15,57);
+ doc.text("Total Expenses: "+money(t.expense),15,67);
+ doc.text("Net Profit / Loss: "+money(t.profit),15,77);
+ doc.text("Outstanding Udhaar: "+money(debts.reduce((s,d)=>s+d.amount,0)),15,87);
+ doc.text("Transactions: "+transactions.length,15,97);
+ let y=115;
+ doc.setFontSize(10);doc.text("Recent Transactions",15,y);y+=9;
+ transactions.slice(0,22).forEach(x=>{
+  if(y>275){doc.addPage();y=20}
+  doc.text(`${x.date} | ${x.name} | ${x.type} | Rs. ${x.amount}`,15,y);y+=8;
+ });
+ doc.save("SpendLens-Report.pdf");
+}
+function downloadFile(content,name,type){
+ let blob=new Blob([content],{type}),url=URL.createObjectURL(blob);
+ let a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+
+// ---------------- AI ASSISTANT DEMO ----------------
+function quickAsk(q){document.getElementById("chatInput").value=q;document.getElementById("chatInput").focus()}
+function sendChat(e){
+ e.preventDefault();
+ let input=document.getElementById("chatInput"),q=input.value.trim();if(!q)return;
+ addMessage(q,"user");input.value="";
+ let response=answerQuestion(q);
+ setTimeout(()=>addMessage(response,"bot"),250);
+}
+function addMessage(text,type){
+ let box=document.getElementById("chatBox"),div=document.createElement("div");
+ div.className="message "+type;div.textContent=text;box.appendChild(div);box.scrollTop=box.scrollHeight;
+}
+function answerQuestion(q){
+ let s=q.toLowerCase(),t=totals(),debt=debts.reduce((a,d)=>a+d.amount,0);
+ let monthly=monthTransactions(),mi=monthly.filter(x=>x.type==="income").reduce((a,x)=>a+x.amount,0);
+ let me=monthly.filter(x=>x.type==="expense").reduce((a,x)=>a+x.amount,0);
+ if(/udhaar|debt|credit|customer/.test(s))return `Aap ke business ka total outstanding udhaar ${money(debt)} hai. Total customers: ${debts.length}.`;
+ if(/expense|kharcha|spent|spending/.test(s))return `Total recorded expenses ${money(t.expense)} hain. Is month expenses ${money(me)} hain.`;
+ if(/income|sale|sales|kamai/.test(s))return `Total recorded income ${money(t.income)} hai. Is month income ${money(mi)} hai.`;
+ if(/profit|loss|munafa|nuksan/.test(s))return `Aap ka total net profit/loss ${money(t.profit)} hai. Is month ka result ${money(mi-me)} hai.`;
+ if(/save|saving|cost|bachat/.test(s))return `Cost saving tip: apni inventory, transport aur utility expenses ko regularly compare karein. Aap ke recorded expenses ${money(t.expense)} hain.`;
+ if(/cash|balance|paisa/.test(s))return `Aap ka current recorded net cash balance ${money(t.profit)} hai.`;
+ if(/hello|salam|hi|assalam/.test(s))return "Wa Alaikum Assalam! Main aap ka finance assistant hoon. Aap profit, income, expenses ya udhaar ke baare mein pooch sakte hain.";
+ return `Aap ke recorded data ke mutabiq income ${money(t.income)}, expenses ${money(t.expense)}, aur net result ${money(t.profit)} hai. Zyada specific sawal poochain, jaise "Is month ka profit kitna hai?"`;
+}
+
+// Natural-language transaction entry demo
+function parseSentence(q){
+ let s=q.toLowerCase();
+ let match=s.match(/(?:rs\.?|pkr)?\s*([\d,]+)\s*(?:rs|rupees|pkr)?/);
+ if(!match)return null;
+ let amount=Number(match[1].replace(/,/g,""));
+ if(!amount||!Number.isFinite(amount))return null;
+ let expense=/kharcha|kharida|purchase|spent|bill|expense|fuel|rent/.test(s);
+ let category="Other";
+ if(/sale|becha|maal|sales/.test(s))category="Sales";
+ else if(/inventory|maal kharida|stock/.test(s))category="Inventory";
+ else if(/transport|fuel|petrol/.test(s))category="Transport";
+ else if(/bill|bijli/.test(s))category="Bills";
+ else if(/rent|kiraya/.test(s))category="Rent";
+ else if(/food|khana/.test(s))category="Food";
+ return {amount,type:expense?"expense":"income",category,name:q};
+}
+
+// ---------------- INSIGHTS ----------------
+function runInsights(){
+ let t=totals(),byCategory={};
+ transactions.filter(x=>x.type==="expense").forEach(x=>byCategory[x.category]=(byCategory[x.category]||0)+x.amount);
+ let biggest=Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0];
+ let alerts=[];
+ if(t.profit<0)alerts.push("Your expenses exceed your recorded income.");
+ if(biggest)alerts.push(`Largest recorded expense category: ${biggest[0]} (${money(biggest[1])}).`);
+ budgets.forEach(b=>{
+ let spent=currentExpense(b.category);
+ if(spent>b.limit)alerts.push(`${b.category} budget exceeded by ${money(spent-b.limit)}.`);
+ else if(spent>=b.limit*.8)alerts.push(`${b.category} budget is nearly used.`);
+ });
+ if(!alerts.length)alerts.push("No major issues detected in the available sample data.");
+ document.getElementById("insightOutput").innerHTML=`
+ <div class="alert info"><strong>Financial Analysis Agent</strong><br>Income: ${money(t.income)} | Expenses: ${money(t.expense)} | Profit/Loss: ${money(t.profit)}</div>
+ ${alerts.map(a=>`<div class="alert warning">✧ ${safe(a)}</div>`).join("")}
+ <div class="alert success"><strong>Cost-saving suggestion:</strong> Review your largest spending category, compare supplier costs and set monthly limits. These insights are based on recorded transactions, not external market data.</div>`;
+}
+
+// ---------------- OCR RECEIPT ----------------
+async function scanReceipt(){
+ let file=document.getElementById("receiptFile").files[0];
+ if(!file)return alert("Please upload a receipt image first.");
+ if(!window.Tesseract)return alert("OCR library not loaded. Check internet connection.");
+ document.getElementById("ocrStatus").textContent="Reading receipt... Please wait.";
+ try{
+  let result=await Tesseract.recognize(file,"eng");
+  let text=result.data.text;
+  document.getElementById("ocrStatus").textContent="OCR completed successfully.";
+  document.getElementById("ocrResult").innerHTML=`
+  <div class="result" id="ocrText"></div>
+  <button class="btn primary" style="margin-top:12px" onclick="useOCR()">Use as Expense Entry</button>`;
+  document.getElementById("ocrText").textContent=text;
+ }catch(err){
+  document.getElementById("ocrStatus").textContent="Could not read this image. Try a clearer picture.";
+ }
+}
+function useOCR(){
+ let text=document.getElementById("ocrText").textContent;
+ let matches=[...text.matchAll(/(?:Rs\.?|PKR)\s*([\d,]+(?:\.\d{1,2})?)/gi)];
+ let amount=matches.length?Number(matches[matches.length-1][1].replace(/,/g,"")):0;
+ if(!amount){alert("Amount could not be identified. Please add the expense manually.");return}
+ document.getElementById("txName").value="Receipt expense";
+ document.getElementById("txAmount").value=amount;
+ document.getElementById("txType").value="expense";
+ navigate("transactions");openTransaction();
+}
+
+// ---------------- SETTINGS ----------------
+function saveSettings(){
+ settings.name=document.getElementById("businessName").value.trim()||"My Business";
+ settings.budget=Number(document.getElementById("monthlyBudget").value)||50000;
+ save();alert("Settings saved!");refresh();
+}
+
+// ---------------- REFRESH ----------------
+function refresh(){
+ save();renderDashboard();
+ const active=document.querySelector(".page.active")?.id;
+ if(active)renderPage(active);
+}
+renderDashboard();
 </script>
 </body>
 </html>
