@@ -2,7 +2,7 @@ const navLinks = document.querySelectorAll(".nav-link");
 const pages = document.querySelectorAll(".page");
 const heading = document.getElementById("page-heading");
 
-// Sidebar navigation
+// Navigation
 function showPage(pageName) {
     pages.forEach(page => page.classList.remove("active"));
     navLinks.forEach(link => link.classList.remove("active"));
@@ -23,6 +23,7 @@ function showPage(pageName) {
     };
 
     heading.textContent = titles[pageName] || "Dashboard";
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 navLinks.forEach(link => {
@@ -38,10 +39,16 @@ document.querySelectorAll("[data-go]").forEach(button => {
 
 // Modal controls
 const modal = document.getElementById("transaction-modal");
-document.getElementById("open-modal").onclick = () => modal.classList.add("show");
-document.getElementById("close-modal").onclick = () => modal.classList.remove("show");
+const openModal = () => modal.classList.add("show");
+const closeModal = () => modal.classList.remove("show");
+
+document.getElementById("open-modal").onclick = openModal;
+document.getElementById("close-modal").onclick = closeModal;
 modal.addEventListener("click", e => {
-    if (e.target === modal) modal.classList.remove("show");
+    if (e.target === modal) closeModal();
+});
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeModal();
 });
 
 // Transaction data
@@ -127,10 +134,10 @@ document.getElementById("transaction-form").addEventListener("submit", e => {
     renderTransactions();
 
     e.target.reset();
-    modal.classList.remove("show");
+    closeModal();
 });
 
-// Cash flow chart with soft gradient
+// Cash flow chart
 const cashCanvas = document.getElementById("cashFlowChart");
 const cashCtx = cashCanvas.getContext("2d");
 const incomeGradient = cashCtx.createLinearGradient(0, 0, 0, 260);
@@ -151,7 +158,7 @@ new Chart(cashCtx, {
                 pointBackgroundColor: "#fff",
                 pointBorderColor: "#5b50e6",
                 pointBorderWidth: 2,
-                pointRadius: 4,
+                pointRadius: 3.5,
                 pointHoverRadius: 6,
                 fill: true,
                 tension: 0.4
@@ -165,7 +172,7 @@ new Chart(cashCtx, {
                 pointBackgroundColor: "#fff",
                 pointBorderColor: "#f59e0b",
                 pointBorderWidth: 2,
-                pointRadius: 4,
+                pointRadius: 3.5,
                 pointHoverRadius: 6,
                 tension: 0.4
             }
@@ -178,7 +185,7 @@ new Chart(cashCtx, {
         plugins: {
             legend: {
                 position: "bottom",
-                labels: { usePointStyle: true, padding: 18, font: { family: "Inter", size: 12 } }
+                labels: { usePointStyle: true, padding: 16, font: { family: "Inter", size: 12 } }
             }
         },
         scales: {
