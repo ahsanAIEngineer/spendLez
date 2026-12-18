@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SpendLens - Finance Dashboard</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -11,23 +11,23 @@
 
 <div class="app">
 
-    <!-- Sidebar -->
+    <!-- Sidebar (Desktop) & Bottom Nav (Mobile) -->
     <aside class="sidebar">
         <div class="logo">
             <div class="logo-mark">S</div>
-            Spend<span>Lens.</span>
+            <span class="logo-text">Spend<span>Lens.</span></span>
         </div>
 
         <p class="menu-title">MAIN MENU</p>
 
-        <nav>
+        <nav class="nav-menu">
             <a href="#" class="nav-link active" data-page="dashboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                 <span>Dashboard</span>
             </a>
             <a href="#" class="nav-link" data-page="transactions">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-                <span>Transactions</span>
+                <span>History</span>
             </a>
             <a href="#" class="nav-link" data-page="budgets">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10l4 2"/><circle cx="12" cy="12" r="9"/></svg>
@@ -39,7 +39,7 @@
             </a>
             <a href="#" class="nav-link" data-page="insights">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
-                <span>AI Insights</span>
+                <span>Insights</span>
             </a>
         </nav>
 
@@ -62,24 +62,31 @@
     <main class="main">
 
         <header class="topbar">
-            <div>
-                <h2 id="page-heading">Dashboard</h2>
-                <p>Welcome back! Here's your financial overview.</p>
+            <div class="topbar-left">
+                <div class="mobile-brand">
+                    <div class="logo-mark small-mark">S</div>
+                </div>
+                <div>
+                    <h2 id="page-heading">Dashboard</h2>
+                    <p>Welcome back! Here's your financial overview.</p>
+                </div>
             </div>
-            <button class="add-btn" id="open-modal">+ Add Transaction</button>
+            <button class="add-btn" id="open-modal">
+                <span>+</span> <span class="btn-label">Add Transaction</span>
+            </button>
         </header>
 
         <!-- Dashboard Page -->
         <section class="page active" id="dashboard">
 
             <div class="summary-grid">
-                <div class="summary-card">
+                <div class="summary-card hero-card">
                     <div class="card-top">
                         <p>Total Balance</p>
-                        <span class="card-icon icon-purple">Rs</span>
+                        <span class="card-icon icon-glass">Rs</span>
                     </div>
                     <h2 id="balance">Rs. 85,500</h2>
-                    <span class="trend positive-bg">↑ 8.2% this month</span>
+                    <span class="trend glass-trend">↑ 8.2% this month</span>
                 </div>
 
                 <div class="summary-card">
@@ -116,9 +123,9 @@
                     <div class="panel-heading">
                         <div>
                             <h3>Cash Flow</h3>
-                            <p>Your income and expenses overview</p>
+                            <p>Income vs expenses overview</p>
                         </div>
-                        <span class="tag">Last 6 Months</span>
+                        <span class="tag">6 Months</span>
                     </div>
                     <div class="chart-wrap">
                         <canvas id="cashFlowChart"></canvas>
@@ -129,13 +136,14 @@
                     <div class="panel-heading">
                         <div>
                             <h3>Monthly Budget</h3>
-                            <p>Your spending progress</p>
+                            <p>Spending progress</p>
                         </div>
+                        <span class="tag">69%</span>
                     </div>
 
                     <h2 class="budget-total">Rs. 34,500 <small>/ Rs. 50,000</small></h2>
                     <div class="progress"><div style="width:69%"></div></div>
-                    <p class="budget-note">69% of your monthly budget used</p>
+                    <p class="budget-note">Rs. 15,500 remaining for this month</p>
 
                     <div class="budget-list">
                         <div class="budget-item">
@@ -186,13 +194,13 @@
 
         </section>
 
-        <!-- Other Pages -->
+        <!-- Transactions Page -->
         <section class="page" id="transactions">
             <div class="panel">
                 <div class="panel-heading">
                     <div>
                         <h3>All Transactions</h3>
-                        <p>Manage and review your income and expenses here.</p>
+                        <p>Review all your income and expenses.</p>
                     </div>
                 </div>
                 <div class="table-wrap">
@@ -206,49 +214,53 @@
             </div>
         </section>
 
+        <!-- Budgets Page -->
         <section class="page" id="budgets">
             <div class="panel">
                 <h3>Budget Management</h3>
                 <p class="sub-text">Track your monthly spending limits.</p>
                 <div class="budget-block">
-                    <div class="budget-item"><span>Food & Dining</span><strong>Rs. 12,000 / Rs. 15,000</strong></div>
+                    <div class="budget-item"><span><i class="dot dot-purple"></i>Food & Dining</span><strong>Rs. 12,000 / Rs. 15,000</strong></div>
                     <div class="progress"><div style="width:80%"></div></div>
                 </div>
                 <div class="budget-block">
-                    <div class="budget-item"><span>Transport</span><strong>Rs. 8,500 / Rs. 10,000</strong></div>
+                    <div class="budget-item"><span><i class="dot dot-orange"></i>Transport</span><strong>Rs. 8,500 / Rs. 10,000</strong></div>
                     <div class="progress"><div class="bar-orange" style="width:85%"></div></div>
                 </div>
                 <div class="budget-block">
-                    <div class="budget-item"><span>Shopping</span><strong>Rs. 7,000 / Rs. 10,000</strong></div>
+                    <div class="budget-item"><span><i class="dot dot-green"></i>Shopping</span><strong>Rs. 7,000 / Rs. 10,000</strong></div>
                     <div class="progress"><div class="bar-green" style="width:70%"></div></div>
                 </div>
             </div>
         </section>
 
+        <!-- Reports Page -->
         <section class="page" id="reports">
             <div class="panel">
                 <h3>Financial Reports</h3>
-                <p class="sub-text">Your financial summary and spending performance.</p>
+                <p class="sub-text">Category-wise spending breakdown.</p>
                 <div class="chart-wrap report-wrap">
                     <canvas id="reportChart"></canvas>
                 </div>
             </div>
         </section>
 
+        <!-- AI Insights Page -->
         <section class="page" id="insights">
             <div class="panel insight-panel">
                 <div class="insight-icon">✧</div>
                 <h3>AI Financial Insights</h3>
-                <p>Your expenses are currently within your monthly budget. Food and Dining is your largest spending category—reviewing this category may help you save more each month.</p>
+                <p>Your expenses are currently within your monthly budget. Food & Dining is your largest spending category—optimizing it can boost your monthly savings.</p>
                 <button class="add-btn" id="insight-btn">Analyze My Spending</button>
                 <div id="insight-result"></div>
             </div>
         </section>
 
+        <!-- Settings Page -->
         <section class="page" id="settings">
             <div class="panel">
                 <h3>Settings</h3>
-                <p class="sub-text">Account and application settings will be available here.</p>
+                <p class="sub-text">Manage your account preferences and security settings here.</p>
             </div>
         </section>
 
